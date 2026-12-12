@@ -84,6 +84,12 @@
       --task-done-ink: var(--burdeos);
       --task-selected: var(--verde);
       --task-del-hover: rgba(203, 86, 79, .18);
+      /* Chat de Pomi en Pomodoro: crema, burdeos y coral. */
+      --chat-bg: var(--crema); --chat-ink: var(--burdeos);
+      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-soft: rgba(203, 86, 79, .14); --chat-accent: var(--coral);
+      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
+      --chat-border: rgba(130, 20, 14, .22);
     }
 
     /* Un solo aspecto: siempre el coral de Emilio; solo el modo tiñe el fondo. */
@@ -111,6 +117,13 @@
       --task-done-ink: var(--crema);
       --task-selected: var(--verde);
       --task-del-hover: rgba(66, 80, 43, .13);
+      /* Chat de Pomi en descanso corto: verdes suaves y oscuros. */
+      --chat-bg: color-mix(in srgb, var(--verde) 26%, var(--crema));
+      --chat-ink: #2f4214;
+      --chat-head-bg: #3c5313; --chat-head-ink: #f2f9e6;
+      --chat-soft: rgba(120, 166, 38, .20); --chat-accent: #5d821e;
+      --chat-user-bg: #435c22; --chat-user-ink: #f2f9e6;
+      --chat-border: rgba(67, 92, 34, .32);
     }
     /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
     body[data-mode="long"] {
@@ -136,11 +149,18 @@
       /* La tarea elegida se marca con borde rosa, no verde. */
       --task-selected: var(--rosa);
       --task-del-hover: rgba(130, 20, 14, .12);
+      /* Chat de Pomi en descanso largo: crema y rosa sobre burdeos. */
+      --chat-bg: var(--crema); --chat-ink: var(--burdeos);
+      --chat-head-bg: var(--rosa); --chat-head-ink: var(--burdeos);
+      --chat-soft: rgba(255, 184, 180, .48); --chat-accent: var(--coral);
+      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
+      --chat-border: rgba(130, 20, 14, .24);
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    body { overflow-x: clip; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background: var(--bg);
@@ -752,16 +772,33 @@
       color: rgba(254,236,229,.72);
     }
 
-    /* Pomi, el asistente: él mismo, sin placa, en la esquina inferior derecha. */
-    .pomo-asistente {
-      position: fixed; z-index: 70;
-      right: clamp(10px, 2.5vw, 24px);
-      bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    /* Fondo borroso detrás de Pomi y su chat al abrirlo. */
+    .pomo-fondo {
+      position: fixed; inset: 0; z-index: 75;
+      background: rgba(38, 8, 6, .30);
+      backdrop-filter: blur(10px) saturate(1.05);
+      -webkit-backdrop-filter: blur(10px) saturate(1.05);
+      opacity: 0; visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
     }
-    /* Botón transparente: solo se ve Pomi, grande y con personalidad. */
+    .pomo-fondo.open { opacity: 1; visibility: visible; }
+    /* Con el chat abierto, la página de detrás no se mueve. */
+    body.pomi-abierto { overflow: hidden; }
+
+    /* Pomi, el asistente: él mismo, sin placa, en la esquina inferior derecha. */
+    /* Margen seguro para que nunca quede cortado por el borde. */
+    .pomo-asistente {
+      position: fixed; z-index: 85;
+      right: max(16px, env(safe-area-inset-right, 0px));
+      bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      max-width: calc(100vw - 24px);
+      /* El hueco invisible del chat cerrado no bloquea toques a la página. */
+      pointer-events: none;
+    }
+    /* Botón transparente: solo se ve Pomi, con personalidad. */
     .pomo-btn {
-      width: 122px; flex: none; padding: 0;
+      width: 108px; flex: none; padding: 0; pointer-events: auto;
       border-radius: 36px; background: transparent;
       transition: transform .18s ease;
     }
@@ -780,7 +817,7 @@
       0%, 100% { transform: translateY(0) rotate(-1.1deg) scale(1); }
       50% { transform: translateY(-3px) rotate(1.1deg) scale(1.02); }
     }
-    /* Saltito amable al abrir su burbuja, como diciendo hola. */
+    /* Saltito amable al abrir su chat, como diciendo hola. */
     .pomo-btn.saltando img { animation: pomi-salto .62s ease; }
     @keyframes pomi-salto {
       0% { transform: translateY(0) scale(1); }
@@ -789,47 +826,116 @@
       82% { transform: translateY(-4px) scale(1); }
       100% { transform: translateY(0) scale(1); }
     }
-    /* Burbuja discreta con el tip, justo encima de Pomi. */
-    .pomo-burbuja {
-      position: relative;
-      width: min(300px, calc(100vw - 28px));
-      background: var(--crema); color: var(--burdeos);
-      border-radius: 22px; padding: 16px 44px 14px 18px;
-      box-shadow: 0 20px 44px rgba(0,0,0,.30);
-      display: none;
+
+    /* Chat de Pomi: tarjeta flotante junto a su esquina, sin ocupar toda la página. */
+    .pomo-chat {
+      width: min(380px, calc(100vw - 32px));
+      max-height: min(620px, calc(100dvh - 132px));
+      display: flex; flex-direction: column;
+      background: var(--chat-bg); color: var(--chat-ink);
+      border: 1px solid var(--chat-border); border-radius: 26px;
+      box-shadow: 0 24px 54px rgba(0,0,0,.34);
+      overflow: hidden;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateY(14px) scale(.97); transform-origin: bottom right;
+      transition: opacity .22s ease, transform .22s ease, visibility .22s ease,
+        background-color .6s ease, color .6s ease, border-color .6s ease;
     }
-    .pomo-burbuja.open { display: block; animation: bajar .18s ease; }
-    /* Colita de la burbuja, apuntando a Pomi. */
-    .pomo-burbuja::after {
-      content: ""; position: absolute; right: 54px; bottom: -7px;
-      width: 16px; height: 16px; background: var(--crema);
-      transform: rotate(45deg); border-radius: 3px;
+    .pomo-chat.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+    .pomo-chat button:focus-visible { outline-color: var(--chat-accent); }
+    /* Cabecera del chat con el color del modo y Pomi en pequeño. */
+    .pomo-chat-head {
+      flex: none; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px 10px 16px;
+      background: var(--chat-head-bg); color: var(--chat-head-ink);
+      transition: background-color .6s ease, color .6s ease;
     }
-    /* Nombre corto del asistente, sin robar atención. */
-    .pomo-nombre { margin: 0; font-size: .82rem; font-weight: 800; letter-spacing: .04em; color: var(--coral); }
-    /* El tip: una frase breve y legible. */
-    .pomo-tip { margin: 5px 0 0; font-size: 1.06rem; font-weight: 700; line-height: 1.4; }
-    /* Botón para pedir otro tip. */
-    .pomo-otro {
-      margin-top: 12px; min-height: 40px; padding: 8px 16px;
-      border-radius: 999px; background: var(--burdeos); color: var(--crema);
-      font-weight: 800; font-size: .92rem;
+    /* Pomi en pequeño sobre crema: se ve en los tres modos. */
+    .pomo-chat-head img {
+      width: 52px; height: auto; display: block; flex: none;
+      padding: 5px 7px; border-radius: 999px; background: var(--crema);
     }
-    .pomo-otro:hover { background: #6d100b; }
-    /* Cerrar la burbuja, en su esquina. */
+    .pomo-chat-titulo { flex: 1; min-width: 0; }
+    .pomo-chat-titulo h2 { margin: 0; font-size: 1.15rem; line-height: 1.15; }
+    .pomo-chat-titulo p { margin: 1px 0 0; font-size: .82rem; font-weight: 600; opacity: .85; }
+    /* Cerrar el chat, en su esquina. */
     .pomo-cerrar {
-      position: absolute; top: 8px; right: 8px;
-      width: 34px; height: 34px; min-height: 34px; border-radius: 50%;
+      width: 38px; height: 38px; min-height: 38px; border-radius: 50%; flex: none;
       display: grid; place-items: center;
-      background: rgba(130,20,14,.10); color: var(--burdeos);
+      background: color-mix(in srgb, currentColor 14%, transparent); color: inherit;
     }
-    .pomo-cerrar svg { width: 15px; height: 15px; }
-    /* Hueco al final para que Pomi no tape tareas ni botones. */
-    main { padding-bottom: 124px; }
-    /* En móvil Pomi es un poco más pequeño, pero se le sigue viendo bien. */
+    .pomo-cerrar svg { width: 16px; height: 16px; }
+    /* Mensajes del chat: Pomi a la izquierda, tú a la derecha. */
+    .pomo-mensajes {
+      flex: 1 1 auto; min-height: 64px; overflow-y: auto;
+      overscroll-behavior: contain; scrollbar-width: thin;
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 16px;
+    }
+    .pomo-msg {
+      max-width: 88%; padding: 11px 14px; border-radius: 18px;
+      font-size: .98rem; font-weight: 600; line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .pomo-msg p { margin: 0; }
+    .pomo-msg p + p { margin-top: 7px; }
+    .pomo-msg.de-pomi {
+      align-self: flex-start; background: var(--chat-soft);
+      border-bottom-left-radius: 6px;
+      transition: background-color .6s ease;
+    }
+    .pomo-msg.tuyo {
+      align-self: flex-end; background: var(--chat-user-bg); color: var(--chat-user-ink);
+      border-bottom-right-radius: 6px;
+      transition: background-color .6s ease, color .6s ease;
+    }
+    .pomo-msg.saludo { font-size: 1.05rem; font-weight: 800; }
+    /* Las cuatro opciones, como botones de chat. */
+    .pomo-opciones { flex: none; display: grid; gap: 9px; padding: 2px 16px 16px; }
+    .pomo-opciones[hidden], .pomo-acciones[hidden] { display: none; }
+    .pomo-opcion {
+      min-height: 48px; padding: 11px 14px; border-radius: 999px;
+      border: 2px solid var(--chat-border); background: transparent;
+      color: var(--chat-ink); font-weight: 800; font-size: .96rem; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: background-color .2s ease, border-color .2s ease, color .6s ease;
+    }
+    .pomo-opcion:hover { background: var(--chat-soft); border-color: var(--chat-accent); }
+    .pomo-opcion .flecha { color: var(--chat-accent); font-size: 1.25rem; line-height: 1; flex: none; }
+    /* Volver a las opciones y la acción extra de cada respuesta. */
+    .pomo-acciones { flex: none; display: flex; flex-wrap: wrap; gap: 9px; padding: 2px 16px 16px; }
+    .pomo-volver, .pomo-accion {
+      min-height: 46px; padding: 10px 16px; border-radius: 999px;
+      font-weight: 800; font-size: .94rem;
+    }
+    .pomo-volver { border: 2px solid var(--chat-border); color: var(--chat-ink); background: transparent; }
+    .pomo-volver:hover { background: var(--chat-soft); }
+    .pomo-accion { background: var(--chat-user-bg); color: var(--chat-user-ink); }
+    .pomo-accion[hidden] { display: none; }
+
+    /* Hueco al final para que Pomi nunca tape tareas ni botones al deslizar. */
+    main { padding-bottom: calc(122px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .tasks, .add-task { scroll-margin-bottom: 128px; }
+    /* En tablet Pomi se hace un poco más pequeño. */
+    @media (max-width: 900px) {
+      .pomo-btn { width: 88px; }
+      main { padding-bottom: calc(116px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    }
+    /* En móvil Pomi es más pequeño y el chat casi llena el ancho, con márgenes. */
     @media (max-width: 560px) {
-      .pomo-btn { width: 96px; }
-      .pomo-burbuja::after { right: 41px; }
+      .pomo-asistente {
+        right: max(12px, env(safe-area-inset-right, 0px));
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .pomo-btn { width: 76px; }
+      .pomo-chat {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 112px);
+      }
+      .pomo-mensajes { padding: 14px; }
+      .pomo-opciones, .pomo-acciones { padding: 2px 14px 14px; }
+      main { padding-bottom: calc(108px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .tasks, .add-task { scroll-margin-bottom: 112px; }
     }
 
     /* Menos movimiento si la persona lo pide en su sistema. */
@@ -987,23 +1093,53 @@
   <!-- Aviso breve de confirmación. -->
   <div class="toast" id="toast" role="status"></div>
 
+  <!-- Fondo borroso detrás de Pomi cuando su chat está abierto. -->
+  <div class="pomo-fondo" id="pomoFondo" aria-hidden="true"></div>
+
   <!-- Pomi, el asistente virtual: su icono, no el logo. -->
-  <!-- Al tocarlo da un tip corto; cerrado no distrae nada. -->
+  <!-- Al tocarlo saluda y abre su chat; cerrado no distrae nada. -->
   <div class="pomo-asistente" id="pomoAsistente">
-    <!-- Burbuja con el tip, oculta hasta tocar a Pomi. -->
-    <div class="pomo-burbuja" id="pomoBurbuja" role="status">
-      <p class="pomo-nombre">Pomi</p>
-      <p class="pomo-tip" id="pomoTip"></p>
-      <!-- Pedir otro tip de la misma clase. -->
-      <button class="pomo-otro" id="pomoOtro" type="button">Otro tip</button>
-      <!-- Cerrar la burbuja y volver a lo tuyo. -->
-      <button class="pomo-cerrar" id="pomoCerrar" type="button" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
+    <!-- Tarjeta de chat flotante, junto a la esquina de Pomi. -->
+    <section class="pomo-chat" id="pomoChat" role="dialog" aria-modal="false"
+             aria-label="Pomi, tu asistente" aria-hidden="true" tabindex="-1">
+      <!-- Cabecera con Pomi en pequeño y la equis para cerrar. -->
+      <div class="pomo-chat-head">
+        <img id="pomoChatImg" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K" alt="" />
+        <div class="pomo-chat-titulo">
+          <h2>Pomi</h2>
+          <p>PomoLab Engine</p>
+        </div>
+        <button class="pomo-cerrar" id="pomoCerrar" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <!-- Aquí se pintan el saludo y las respuestas. -->
+      <div class="pomo-mensajes" id="pomoMensajes" aria-live="polite"></div>
+      <!-- Las cuatro opciones que puede elegir la persona. -->
+      <div class="pomo-opciones" id="pomoOpciones">
+        <button class="pomo-opcion" type="button" data-pomi-opcion="productividad">
+          <span class="pomo-opcion-texto">Tips de productividad</span><span class="flecha" aria-hidden="true">›</span>
+        </button>
+        <button class="pomo-opcion" type="button" data-pomi-opcion="ansiedad">
+          <span class="pomo-opcion-texto">Ansiedad</span><span class="flecha" aria-hidden="true">›</span>
+        </button>
+        <button class="pomo-opcion" type="button" data-pomi-opcion="uso">
+          <span class="pomo-opcion-texto">Cómo usar PomoLab Engine</span><span class="flecha" aria-hidden="true">›</span>
+        </button>
+        <button class="pomo-opcion" type="button" data-pomi-opcion="enfoque">
+          <span class="pomo-opcion-texto">Ayúdame a enfocarme</span><span class="flecha" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <!-- Tras responder: volver, otro consejo o empezar el Pomodoro. -->
+      <div class="pomo-acciones" id="pomoAcciones" hidden>
+        <button class="pomo-volver" id="pomoVolver" type="button">Volver a las opciones</button>
+        <button class="pomo-accion" id="pomoOtro" type="button" hidden>Otro tip</button>
+        <button class="pomo-accion" id="pomoEmpezar" type="button" hidden>Empezar Pomodoro</button>
+      </div>
+    </section>
     <!-- Pomi tal cual, sin placa: su icono cambia con el modo. -->
     <button class="pomo-btn" id="pomoBtn" type="button"
-            aria-label="Pomi, tu asistente" aria-expanded="false" aria-controls="pomoBurbuja">
+            aria-label="Pomi, tu asistente" aria-expanded="false" aria-controls="pomoChat">
       <img id="pomoImg" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K" alt="" />
     </button>
   </div>
@@ -1050,6 +1186,25 @@
         markDone: "Marcar hecha", deleteTask: "Borrar tarea", timerLabel: "Temporizador",
         // Pomo: nombre para lectores de pantalla y botón de otro tip.
         pomoLabel: "Pomi, tu asistente", anotherTip: "Otro tip",
+        // Chat de Pomi: saludo, opciones y respuestas cortas.
+        pomiSaludo: "¡Hola! Soy Pomi, tu asistente virtual.",
+        pomiOpProductividad: "Tips de productividad", pomiOpAnsiedad: "Ansiedad",
+        pomiOpUso: "Cómo usar PomoLab Engine", pomiOpEnfoque: "Ayúdame a enfocarme",
+        pomiVolver: "Volver a las opciones", pomiEmpezar: "Empezar Pomodoro",
+        pomiIntroProductividad: "Vamos paso a paso. Prueba esto:",
+        pomiIntroAnsiedad: "Estoy aquí contigo. Respira conmigo:",
+        pomiUsoLineas: [
+          "Elige Pomodoro, Corto o Largo y pulsa START.",
+          "Añade tareas y toca una para enfocarte en ella.",
+          "El botón de bucle repite el ciclo o solo esta fase.",
+          "En el menú tienes Seguimiento, ajustes, idiomas y tu cuenta."
+        ],
+        pomiEnfoqueLineas: [
+          "Elige una sola tarea; si cuesta, la más pequeña.",
+          "Respira hondo y repite tu señal: un gesto, un sonido o una respiración.",
+          "Deja el móvil lejos y trabaja hasta que toque descansar.",
+          "¿Empezamos juntos un Pomodoro?"
+        ],
         // Tips de enfoque, para el Pomodoro.
         tipsEnfoque: [
           "Una sola tarea. Lo demás puede esperar.",
@@ -1057,7 +1212,8 @@
           "Si te distraes, vuelve sin culparte.",
           "Deja el móvil lejos hasta el descanso.",
           "Apunta lo que te ronda y sigue.",
-          "No tiene que salir perfecto, solo avanzar."
+          "No tiene que salir perfecto, solo avanzar.",
+          "Si una tarea abruma, divídela en dos."
         ],
         // Tips de respiro, para los descansos.
         tipsCalma: [
@@ -1066,7 +1222,8 @@
           "Mira lejos unos segundos.",
           "Bebe agua y estira el cuello.",
           "Este descanso también es parte del trabajo.",
-          "Nada urgente en estos minutos."
+          "Nada urgente en estos minutos.",
+          "Apoya los pies en el suelo y nota el contacto."
         ]
       },
       en: {
@@ -1108,13 +1265,33 @@
         markDone: "Mark done", deleteTask: "Delete task", timerLabel: "Timer",
         // Pomo en inglés.
         pomoLabel: "Pomi, your assistant", anotherTip: "Another tip",
+        // Chat de Pomi en inglés.
+        pomiSaludo: "Hi! I'm Pomi, your virtual assistant.",
+        pomiOpProductividad: "Productivity tips", pomiOpAnsiedad: "Anxiety",
+        pomiOpUso: "How to use PomoLab Engine", pomiOpEnfoque: "Help me focus",
+        pomiVolver: "Back to options", pomiEmpezar: "Start Pomodoro",
+        pomiIntroProductividad: "One step at a time. Try this:",
+        pomiIntroAnsiedad: "I'm here with you. Breathe with me:",
+        pomiUsoLineas: [
+          "Pick Pomodoro, Short or Long and press START.",
+          "Add tasks and tap one to focus on it.",
+          "The repeat button loops the cycle or just this phase.",
+          "The menu holds Tracking, settings, languages and your account."
+        ],
+        pomiEnfoqueLineas: [
+          "Pick just one task; if it feels hard, the smallest one.",
+          "Breathe deeply and repeat your signal: a gesture, a sound or a breath.",
+          "Keep your phone away and work until break time.",
+          "Shall we start a Pomodoro together?"
+        ],
         tipsEnfoque: [
           "One task only. The rest can wait.",
           "Start with the smallest step.",
           "If you drift, come back without blame.",
           "Keep your phone away until the break.",
           "Write down what's on your mind and carry on.",
-          "It doesn't need to be perfect, just moving."
+          "It doesn't need to be perfect, just moving.",
+          "If a task feels big, split it in two."
         ],
         tipsCalma: [
           "Breathe slowly: in, out, repeat.",
@@ -1122,7 +1299,8 @@
           "Look far away for a few seconds.",
           "Drink some water and stretch your neck.",
           "This break is part of the work too.",
-          "Nothing urgent in these minutes."
+          "Nothing urgent in these minutes.",
+          "Put both feet on the floor and feel the ground."
         ]
       },
       // Francés.
@@ -1165,13 +1343,33 @@
         markDone: "Marquer comme terminée", deleteTask: "Supprimer la tâche", timerLabel: "Minuteur",
         // Pomo en francés.
         pomoLabel: "Pomi, ton assistant", anotherTip: "Autre conseil",
+        // Chat de Pomi en francés.
+        pomiSaludo: "Bonjour ! Je suis Pomi, ton assistant virtuel.",
+        pomiOpProductividad: "Conseils de productivité", pomiOpAnsiedad: "Anxiété",
+        pomiOpUso: "Comment utiliser PomoLab Engine", pomiOpEnfoque: "Aide-moi à me concentrer",
+        pomiVolver: "Retour aux options", pomiEmpezar: "Lancer le Pomodoro",
+        pomiIntroProductividad: "Un pas à la fois. Essaie ceci :",
+        pomiIntroAnsiedad: "Je suis là avec toi. Respire avec moi :",
+        pomiUsoLineas: [
+          "Choisis Pomodoro, Court ou Long et appuie sur START.",
+          "Ajoute des tâches et touche-en une pour te concentrer dessus.",
+          "Le bouton boucle répète le cycle ou seulement cette phase.",
+          "Dans le menu : Suivi, réglages, langues et ton compte."
+        ],
+        pomiEnfoqueLineas: [
+          "Choisis une seule tâche ; si c'est dur, la plus petite.",
+          "Respire profondément et répète ton signal : un geste, un son ou une respiration.",
+          "Laisse ton téléphone loin et travaille jusqu'à la pause.",
+          "On lance un Pomodoro ensemble ?"
+        ],
         tipsEnfoque: [
           "Une seule tâche. Le reste peut attendre.",
           "Commence par le plus petit pas.",
           "Si tu décroches, reviens sans te blâmer.",
           "Laisse ton téléphone loin jusqu'à la pause.",
           "Note ce qui te trotte dans la tête et continue.",
-          "Pas besoin que ce soit parfait, juste avancer."
+          "Pas besoin que ce soit parfait, juste avancer.",
+          "Si une tâche te semble énorme, coupe-la en deux."
         ],
         tipsCalma: [
           "Respire lentement : inspire, relâche, répète.",
@@ -1179,7 +1377,8 @@
           "Regarde au loin quelques secondes.",
           "Bois de l'eau et étire ton cou.",
           "Cette pause fait aussi partie du travail.",
-          "Rien d'urgent pendant ces minutes."
+          "Rien d'urgent pendant ces minutes.",
+          "Pose les deux pieds au sol et sens le contact."
         ]
       },
       // Italiano.
@@ -1222,13 +1421,33 @@
         markDone: "Segna come completata", deleteTask: "Elimina attività", timerLabel: "Timer",
         // Pomo en italiano.
         pomoLabel: "Pomi, il tuo assistente", anotherTip: "Altro consiglio",
+        // Chat de Pomi en italiano.
+        pomiSaludo: "Ciao! Sono Pomi, il tuo assistente virtuale.",
+        pomiOpProductividad: "Consigli di produttività", pomiOpAnsiedad: "Ansia",
+        pomiOpUso: "Come usare PomoLab Engine", pomiOpEnfoque: "Aiutami a concentrarmi",
+        pomiVolver: "Torna alle opzioni", pomiEmpezar: "Avvia il Pomodoro",
+        pomiIntroProductividad: "Un passo alla volta. Prova questo:",
+        pomiIntroAnsiedad: "Sono qui con te. Respira con me:",
+        pomiUsoLineas: [
+          "Scegli Pomodoro, Breve o Lunga e premi START.",
+          "Aggiungi attività e toccane una per concentrarti su quella.",
+          "Il pulsante di ripetizione ripete il ciclo o solo questa fase.",
+          "Nel menu trovi Monitoraggio, impostazioni, lingue e il tuo account."
+        ],
+        pomiEnfoqueLineas: [
+          "Scegli una sola attività; se è difficile, la più piccola.",
+          "Respira a fondo e ripeti il tuo segnale: un gesto, un suono o un respiro.",
+          "Lascia il telefono lontano e lavora fino alla pausa.",
+          "Iniziamo un Pomodoro insieme?"
+        ],
         tipsEnfoque: [
           "Una sola attività. Il resto può aspettare.",
           "Inizia dal passo più piccolo.",
           "Se ti distrai, torna senza colpevolizzarti.",
           "Lascia il telefono lontano fino alla pausa.",
           "Annota ciò che ti gira in testa e continua.",
-          "Non deve essere perfetto, basta avanzare."
+          "Non deve essere perfetto, basta avanzare.",
+          "Se un'attività sembra enorme, dividila in due."
         ],
         tipsCalma: [
           "Respira lentamente: inspira, espira, ripeti.",
@@ -1236,7 +1455,8 @@
           "Guarda lontano per qualche secondo.",
           "Bevi acqua e allunga il collo.",
           "Anche questa pausa fa parte del lavoro.",
-          "Niente di urgente in questi minuti."
+          "Niente di urgente in questi minuti.",
+          "Appoggia entrambi i piedi a terra e senti il contatto."
         ]
       },
       // Portugués.
@@ -1279,13 +1499,33 @@
         markDone: "Marcar como concluída", deleteTask: "Eliminar tarefa", timerLabel: "Temporizador",
         // Pomo en portugués.
         pomoLabel: "Pomi, o teu assistente", anotherTip: "Outra dica",
+        // Chat de Pomi en portugués.
+        pomiSaludo: "Olá! Sou o Pomi, o teu assistente virtual.",
+        pomiOpProductividad: "Dicas de produtividade", pomiOpAnsiedad: "Ansiedade",
+        pomiOpUso: "Como usar o PomoLab Engine", pomiOpEnfoque: "Ajuda-me a concentrar",
+        pomiVolver: "Voltar às opções", pomiEmpezar: "Começar o Pomodoro",
+        pomiIntroProductividad: "Um passo de cada vez. Experimenta isto:",
+        pomiIntroAnsiedad: "Estou aqui contigo. Respira comigo:",
+        pomiUsoLineas: [
+          "Escolhe Pomodoro, Curto ou Longo e prime START.",
+          "Adiciona tarefas e toca numa para te concentrares nela.",
+          "O botão de repetição repete o ciclo ou só esta fase.",
+          "No menu tens Acompanhamento, definições, idiomas e a tua conta."
+        ],
+        pomiEnfoqueLineas: [
+          "Escolhe uma só tarefa; se custar, a mais pequena.",
+          "Respira fundo e repete o teu sinal: um gesto, um som ou uma respiração.",
+          "Deixa o telemóvel longe e trabalha até à pausa.",
+          "Começamos um Pomodoro juntos?"
+        ],
         tipsEnfoque: [
           "Uma só tarefa. O resto pode esperar.",
           "Começa pelo passo mais pequeno.",
           "Se te distraíres, volta sem te culpares.",
           "Deixa o telemóvel longe até à pausa.",
           "Aponta o que te anda na cabeça e continua.",
-          "Não tem de ficar perfeito, só avançar."
+          "Não tem de ficar perfeito, só avançar.",
+          "Se uma tarefa parecer enorme, divide-a em duas."
         ],
         tipsCalma: [
           "Respira devagar: inspira, solta, repete.",
@@ -1293,7 +1533,8 @@
           "Olha para longe durante uns segundos.",
           "Bebe água e alonga o pescoço.",
           "Esta pausa também faz parte do trabalho.",
-          "Nada urgente nestes minutos."
+          "Nada urgente nestes minutos.",
+          "Põe os dois pés no chão e sente o contacto."
         ]
       },
       // Alemán.
@@ -1336,13 +1577,33 @@
         markDone: "Als erledigt markieren", deleteTask: "Aufgabe löschen", timerLabel: "Timer",
         // Pomo en alemán.
         pomoLabel: "Pomi, dein Assistent", anotherTip: "Nächster Tipp",
+        // Chat de Pomi en alemán.
+        pomiSaludo: "Hallo! Ich bin Pomi, dein virtueller Assistent.",
+        pomiOpProductividad: "Produktivitätstipps", pomiOpAnsiedad: "Angst",
+        pomiOpUso: "So nutzt du PomoLab Engine", pomiOpEnfoque: "Hilf mir, mich zu fokussieren",
+        pomiVolver: "Zurück zu den Optionen", pomiEmpezar: "Pomodoro starten",
+        pomiIntroProductividad: "Schritt für Schritt. Versuch das:",
+        pomiIntroAnsiedad: "Ich bin bei dir. Atme mit mir:",
+        pomiUsoLineas: [
+          "Wähle Pomodoro, Kurz oder Lang und drücke START.",
+          "Füge Aufgaben hinzu und tippe eine an, um dich darauf zu fokussieren.",
+          "Die Wiederholungstaste wiederholt den Zyklus oder nur diese Phase.",
+          "Im Menü findest du Verlauf, Einstellungen, Sprachen und dein Konto."
+        ],
+        pomiEnfoqueLineas: [
+          "Wähle nur eine Aufgabe; wenn es schwerfällt, die kleinste.",
+          "Atme tief durch und wiederhole dein Signal: eine Geste, einen Ton oder einen Atemzug.",
+          "Leg das Handy weg und arbeite bis zur Pause.",
+          "Starten wir zusammen einen Pomodoro?"
+        ],
         tipsEnfoque: [
           "Nur eine Aufgabe. Der Rest kann warten.",
           "Fang mit dem kleinsten Schritt an.",
           "Wenn du abdriftest, komm ohne Vorwürfe zurück.",
           "Leg das Handy bis zur Pause weg.",
           "Schreib auf, was dir im Kopf herumgeht, und mach weiter.",
-          "Es muss nicht perfekt sein, nur vorangehen."
+          "Es muss nicht perfekt sein, nur vorangehen.",
+          "Wenn eine Aufgabe riesig wirkt, teil sie in zwei."
         ],
         tipsCalma: [
           "Atme langsam: ein, aus, wiederholen.",
@@ -1350,7 +1611,8 @@
           "Schau ein paar Sekunden in die Ferne.",
           "Trink Wasser und dehn deinen Nacken.",
           "Diese Pause gehört auch zur Arbeit.",
-          "Nichts Dringendes in diesen Minuten."
+          "Nichts Dringendes in diesen Minuten.",
+          "Stell beide Füße auf den Boden und spür den Kontakt."
         ]
       }
     };
@@ -1387,9 +1649,12 @@
     // Elementos de Pomi, el asistente de la esquina.
     var pomoBtn = document.getElementById("pomoBtn");
     var pomoImg = document.getElementById("pomoImg");
-    var pomoBurbuja = document.getElementById("pomoBurbuja");
-    var pomoTip = document.getElementById("pomoTip");
-    var pomoIndice = 0; // Qué tip se está enseñando.
+    var pomoFondo = document.getElementById("pomoFondo");
+    var pomoChat = document.getElementById("pomoChat");
+    var pomoChatImg = document.getElementById("pomoChatImg");
+    var pomoMensajes = document.getElementById("pomoMensajes");
+    var pomoOpciones = document.getElementById("pomoOpciones");
+    var pomoAcciones = document.getElementById("pomoAcciones");
     var reloj = document.getElementById("clock");
     var barra = document.getElementById("progressBar");
     var startBtn = document.getElementById("startBtn");
@@ -1411,28 +1676,85 @@
     }
 
     // ---------- Pomi, el asistente virtual ----------
-    // En Pomodoro da tips de enfoque; en los descansos, de respiro.
-    function tipsDePomo() {
-      return estado.modo === "pomodoro" ? t("tipsEnfoque") : t("tipsCalma");
+    // Su chat saluda y ofrece cuatro opciones; cada una responde corto.
+    var pomoAbierto = false;      // Si el chat se está viendo.
+    var pomoVista = "inicio";     // Opción elegida, o el inicio con las cuatro.
+    var pomoHistorial = [];       // Mensajes de esta conversación.
+    // Qué consejo toca en cada lista; sigue avanzando entre aperturas.
+    var pomoIndices = { productividad: 0, ansiedad: 0 };
+    // Etiqueta de cada opción, para pintarla como mensaje tuyo.
+    var POMI_ETIQUETAS = {
+      productividad: "pomiOpProductividad", ansiedad: "pomiOpAnsiedad",
+      uso: "pomiOpUso", enfoque: "pomiOpEnfoque"
+    };
+
+    // Líneas de un mensaje según su tipo y el idioma elegido.
+    function lineasDePomi(entrada) {
+      if (entrada.lineas) return t(entrada.lineas);
+      if (entrada.tips) {
+        var lista = t(entrada.tips);
+        var consejo = lista[entrada.indice % lista.length];
+        return entrada.intro ? [t(entrada.intro), consejo] : [consejo];
+      }
+      return [t(entrada.clave)];
     }
 
-    // Pinta el tip actual en el idioma elegido.
-    function pintarTip() {
-      var tips = tipsDePomo();
-      pomoTip.textContent = tips[pomoIndice % tips.length];
+    // Pinta la conversación y los botones que tocan en cada vista.
+    function pintarChatPomi() {
+      pomoMensajes.innerHTML = "";
+      pomoHistorial.forEach(function (entrada) {
+        var burbuja = document.createElement("div");
+        burbuja.className = "pomo-msg " + (entrada.quien === "tu" ? "tuyo" : "de-pomi")
+          + (entrada.saludo ? " saludo" : "");
+        lineasDePomi(entrada).forEach(function (linea) {
+          var parrafo = document.createElement("p");
+          parrafo.textContent = linea;
+          burbuja.appendChild(parrafo);
+        });
+        pomoMensajes.appendChild(burbuja);
+      });
+      // Al inicio se elige opción; tras responder, se vuelve o se sigue.
+      pomoOpciones.hidden = pomoVista !== "inicio";
+      pomoAcciones.hidden = pomoVista === "inicio";
+      document.getElementById("pomoOtro").hidden =
+        pomoVista !== "productividad" && pomoVista !== "ansiedad";
+      document.getElementById("pomoEmpezar").hidden = pomoVista !== "enfoque";
+      pomoMensajes.scrollTop = pomoMensajes.scrollHeight;
     }
 
-    // Abre o cierra la burbuja de Pomi.
+    // Respuesta de Pomi para la opción elegida.
+    function respuestaDePomi(vista) {
+      if (vista === "productividad") {
+        return { quien: "pomi", intro: "pomiIntroProductividad",
+                 tips: "tipsEnfoque", indice: pomoIndices.productividad };
+      }
+      if (vista === "ansiedad") {
+        return { quien: "pomi", intro: "pomiIntroAnsiedad",
+                 tips: "tipsCalma", indice: pomoIndices.ansiedad };
+      }
+      if (vista === "uso") return { quien: "pomi", lineas: "pomiUsoLineas" };
+      return { quien: "pomi", lineas: "pomiEnfoqueLineas" };
+    }
+
+    // Abre o cierra el chat, con su fondo borroso detrás.
     function alternarPomo(abrir) {
-      var abierto = typeof abrir === "boolean" ? abrir : !pomoBurbuja.classList.contains("open");
-      pomoBurbuja.classList.toggle("open", abierto);
+      var abierto = typeof abrir === "boolean" ? abrir : !pomoAbierto;
+      pomoAbierto = abierto;
+      pomoFondo.classList.toggle("open", abierto);
+      pomoChat.classList.toggle("open", abierto);
+      pomoChat.setAttribute("aria-hidden", abierto ? "false" : "true");
       pomoBtn.setAttribute("aria-expanded", abierto ? "true" : "false");
+      document.body.classList.toggle("pomi-abierto", abierto);
       if (abierto) {
-        pintarTip();
+        // Cada apertura empieza con el saludo y las cuatro opciones.
+        pomoVista = "inicio";
+        pomoHistorial = [{ quien: "pomi", clave: "pomiSaludo", saludo: true }];
+        pintarChatPomi();
         // Saltito de saludo al abrir; se reinicia si ya estaba saltando.
         pomoBtn.classList.remove("saltando");
         void pomoBtn.offsetWidth;
         pomoBtn.classList.add("saltando");
+        pomoChat.focus({ preventScroll: true });
       }
     }
 
@@ -1441,21 +1763,48 @@
       pomoBtn.classList.remove("saltando");
     });
 
-    // Tocar a Pomi abre su burbuja; tocar otra vez la cierra.
+    // Tocar a Pomi abre su chat; tocar otra vez lo cierra.
     pomoBtn.addEventListener("click", function () { alternarPomo(); });
-    // Otro tip: pasa al siguiente de la misma clase.
-    document.getElementById("pomoOtro").addEventListener("click", function () {
-      pomoIndice++;
-      pintarTip();
-    });
-    // La equis cierra la burbuja.
+    // La equis cierra el chat y devuelve el foco a Pomi.
     document.getElementById("pomoCerrar").addEventListener("click", function () {
       alternarPomo(false);
       pomoBtn.focus();
     });
-    // Tocar fuera de Pomi también cierra su burbuja.
-    document.addEventListener("click", function (e) {
-      if (!document.getElementById("pomoAsistente").contains(e.target)) alternarPomo(false);
+    // Tocar el fondo borroso también cierra el chat.
+    pomoFondo.addEventListener("click", function () {
+      alternarPomo(false);
+      pomoBtn.focus();
+    });
+    // Elegir una opción: tu mensaje y la respuesta de Pomi.
+    document.querySelectorAll("[data-pomi-opcion]").forEach(function (boton) {
+      boton.addEventListener("click", function () {
+        pomoVista = boton.dataset.pomiOpcion;
+        pomoHistorial.push({ quien: "tu", clave: POMI_ETIQUETAS[pomoVista] });
+        pomoHistorial.push(respuestaDePomi(pomoVista));
+        pintarChatPomi();
+        document.getElementById("pomoVolver").focus({ preventScroll: true });
+      });
+    });
+    // Volver a las cuatro opciones, con el saludo otra vez.
+    document.getElementById("pomoVolver").addEventListener("click", function () {
+      pomoVista = "inicio";
+      pomoHistorial = [{ quien: "pomi", clave: "pomiSaludo", saludo: true }];
+      pintarChatPomi();
+      pomoOpciones.querySelector("button").focus({ preventScroll: true });
+    });
+    // Otro consejo de la misma clase, como un mensaje más.
+    document.getElementById("pomoOtro").addEventListener("click", function () {
+      pomoIndices[pomoVista]++;
+      pomoHistorial.push(respuestaDePomi(pomoVista));
+      // Sin repetir la frase de entrada en los consejos siguientes.
+      delete pomoHistorial[pomoHistorial.length - 1].intro;
+      pintarChatPomi();
+    });
+    // Empezar el Pomodoro desde el ritual de enfoque.
+    document.getElementById("pomoEmpezar").addEventListener("click", function () {
+      if (estado.modo !== "pomodoro") { pausar(); cambiarModo("pomodoro"); }
+      arrancar();
+      alternarPomo(false);
     });
 
     // Paquete con todo lo que se guarda: igual en el navegador y en Drive.
@@ -1633,8 +1982,10 @@
       pomoImg.src = modo === "short" ? "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojQzBFMzgyO30NCgkuc3Qxe2ZpbGw6IzMzMzMzMzt9DQoJLnN0MntmaWxsOiMzQzUzMTM7fQ0KCS5zdDN7ZmlsbDojQkNFMTdBO30NCjwvc3R5bGU+DQo8Zz4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjINCgkJCWMwLTUuMS0zLjgtOS4yLTguNC05LjJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZjMzEuNCwwLDU3LTI0LDU3LTUzLjZDNTY3LjcsNjE2LjEsNTYzLjksNjEyLDU1OS4zLDYxMnoiDQoJCQkvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNTEwLjcsMTczLjFjOTMuNywwLDE2OS43LDM2LjQsMTY5LjcsODEuM3MtODkuMSwyNS4xLTE4Mi44LDI1LjFTMzQxLDI5OS4zLDM0MSwyNTQuNFM0MTcsMTczLjEsNTEwLjcsMTczLjF6DQoJCSIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0xMDEyLDU1NC4xYzAsOTMuNy0zNi40LDE2OS43LTgxLjMsMTY5LjdjLTQ0LjksMC0yNS4xLTg5LjEtMjUuMS0xODIuOHMtMTkuOC0xNTYuNiwyNS4xLTE1Ni42DQoJCUM5NzUuNiwzODQuNCwxMDEyLDQ2MC40LDEwMTIsNTU0LjF6Ii8+DQoJPHBhdGggY2xhc3M9InN0MyIgZD0iTTU4NC4xLDI3OC40YzAsMCw3MC0zOC43LDEyNC41LTE3Ni4yYzUuNS0xNCwyNi40LTEwLjcsMjguMyw0LjJjNC42LDM1LTMuNywxMDQuNS02OC4zLDE2Ni44DQoJCWMwLDAsNjEuMy00LjksMTQxLjQtNjQuNGMxMC4yLTcuNiwyMy4zLDQuNSwxNi44LDE1LjRjLTI0LjgsNDEuOC03OS45LDk5LjYtMTk3LjMsMTExLjhjMCwwLDE5LjksMjUuMiw0Mi40LDQ4DQoJCWM5LjQsOS42LTAuMywyNS41LTEzLjEsMjEuNGMtMjcuNi04LjgtNjEuNi0yNC43LTkwLjYtNTIuOWMwLDAtMi40LDU2LjcsNS41LDEwMi45YzIuMiwxMi43LTEzLDIxLTIyLjMsMTIuMQ0KCQlDNTMxLDQ0OC40LDUwOC44LDQwOS4yLDUxNCwzMzFjMCwwLTEwNS4zLDM0LjgtMjM3LjItMTExLjVjLTkuNi0xMC43LDIuNy0yNi44LDE1LjUtMjAuMmM2MS4zLDMxLjUsMTUzLjUsNzUuMSwxNzQuNCw2My43DQoJCWMwLDAtMzkuMS00Ni41LTYwLjgtOTMuN2MtNS0xMS4xLDkuNC00MC45LDE3LjUtMzEuOWMzMi44LDM2LjMsODMuNCwxMDQuMiwxMTYuNCwxMjYuN2MwLDAtMy42LTY1LjMtNjYuOS0xNjYuOA0KCQljLTEwLjQtMTYuNyw3LTM4LjEsMTkuNi01My4xTDUwNywyNi44YzEzLTE1LjUsMzgtMTAuNiw0NC4yLDguOEM1NjYuNiw4My42LDU4Ny40LDE5MC42LDU4NC4xLDI3OC40eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0xMiw1NTQuMWMwLDkzLjcsMzYuNCwxNjkuNyw4MS4zLDE2OS43czI1LjEtODkuMSwyNS4xLTE4Mi44czE5LjgtMTU2LjYtMjUuMS0xNTYuNlMxMiw0NjAuNCwxMiw1NTQuMXoiLz4NCjwvZz4NCjwvc3ZnPg0K"
         : modo === "long" ? "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZGlzcGxheTpub25lO2ZpbGw6IzgyMTQwRTt9DQoJLnN0MXtmaWxsOiNGRkI4QjQ7fQ0KCS5zdDJ7ZmlsbDojNjIwRjBCO30NCgkuc3Qze2ZpbGw6I0JDRTE3QTt9DQoJLnN0NHtkaXNwbGF5Om5vbmU7fQ0KCS5zdDV7ZGlzcGxheTppbmxpbmU7fQ0KCS5zdDZ7ZGlzcGxheTppbmxpbmU7ZmlsbDojODIxNDBFO30NCgkuc3Q3e2Rpc3BsYXk6aW5saW5lO2ZpbGw6I0JDRTE3QTt9DQoJLnN0OHtmaWxsOiNDMEUzODI7fQ0KCS5zdDl7ZmlsbDojMzMzMzMzO30NCgkuc3QxMHtkaXNwbGF5OmlubGluZTtmaWxsOiMzQzUzMTM7fQ0KPC9zdHlsZT4NCjxyZWN0IHk9Ii0xNzEuMSIgY2xhc3M9InN0MCIgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIvPg0KPGc+DQoJPGc+DQoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik03MTcsNjQyLjdjLTI5LjMsMC01My4xLDE4LjItNTMuMSw0MC41YzAsMjIuNCwyMy44LDQwLjUsNTMuMSw0MC41YzI5LjMsMCw1My4xLTE4LjIsNTMuMS00MC41DQoJCQlDNzcwLjEsNjYwLjksNzQ2LjMsNjQyLjcsNzE3LDY0Mi43eiIvPg0KCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMzA0LjQsNjQyLjdjLTI5LjMsMC01My4xLDE4LjItNTMuMSw0MC41YzAsMjIuNCwyMy44LDQwLjUsNTMuMSw0MC41YzI5LjMsMCw1My4xLTE4LjIsNTMuMS00MC41DQoJCQlDMzU3LjUsNjYwLjksMzMzLjcsNjQyLjcsMzA0LjQsNjQyLjd6Ii8+DQoJPC9nPg0KCTxnPg0KCQk8cGF0aCBkPSJNNzAyLDU0MS4yYy0yNS43LDAtNDYuNiwyMC45LTQ2LjYsNDYuNmMwLDI1LjcsMjAuOSw0Ni42LDQ2LjYsNDYuNmMyNS43LDAsNDYuNi0yMC45LDQ2LjYtNDYuNg0KCQkJQzc0OC42LDU2Mi4xLDcyNy43LDU0MS4yLDcwMiw1NDEuMnoiLz4NCgkJPHBhdGggZD0iTTMxOS41LDU0MS4yYy0yNS43LDAtNDYuNiwyMC45LTQ2LjYsNDYuNmMwLDI1LjcsMjAuOSw0Ni42LDQ2LjYsNDYuNmMyNS43LDAsNDYuNi0yMC45LDQ2LjYtNDYuNg0KCQkJQzM2Ni4xLDU2Mi4xLDM0NS4yLDU0MS4yLDMxOS41LDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNNTU5LjMsNjEyYy00LjYsMC04LjQsNC4xLTguNCw5LjJjMCwxOS40LTE4LjEsMzUuMi00MC4yLDM1LjJjLTIyLjIsMC00MC4zLTE1LjgtNDAuMy0zNS4yYzAtNS4xLTMuOC05LjItOC40LTkuMg0KCQkJYy00LjYsMC04LjQsNC4xLTguNCw5LjJjMCwyOS41LDI1LjYsNTMuNiw1Nyw1My42YzMxLjQsMCw1Ny0yNCw1Ny01My42QzU2Ny43LDYxNi4xLDU2My45LDYxMiw1NTkuMyw2MTJ6Ii8+DQoJPC9nPg0KCTxnPg0KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNTEwLjcsMTczLjFjOTMuNywwLDE2OS43LDM2LjQsMTY5LjcsODEuM3MtODkuMSwyNS4xLTE4Mi44LDI1LjFTMzQxLDI5OS4zLDM0MSwyNTQuNFM0MTcsMTczLjEsNTEwLjcsMTczLjENCgkJCXoiLz4NCgkJPHBhdGggY2xhc3M9InN0MiIgZD0iTTEwMTIsNTU0LjFjMCw5My43LTM2LjQsMTY5LjctODEuMywxNjkuN2MtNDQuOSwwLTI1LjEtODkuMS0yNS4xLTE4Mi44cy0xOS44LTE1Ni42LDI1LjEtMTU2LjYNCgkJCUM5NzUuNiwzODQuNCwxMDEyLDQ2MC40LDEwMTIsNTU0LjF6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0xMiw1NTQuMWMwLDkzLjcsMzYuNCwxNjkuNyw4MS4zLDE2OS43czI1LjEtODkuMSwyNS4xLTE4Mi44czE5LjgtMTU2LjYtMjUuMS0xNTYuNlMxMiw0NjAuNCwxMiw1NTQuMXoiLz4NCgk8L2c+DQoJPHBhdGggY2xhc3M9InN0MyIgZD0iTTU4NC4xLDI3OC40YzAsMCw3MC0zOC43LDEyNC41LTE3Ni4yYzUuNS0xNCwyNi40LTEwLjcsMjguMyw0LjJjNC42LDM1LTMuNywxMDQuNS02OC4zLDE2Ni44DQoJCWMwLDAsNjEuMy00LjksMTQxLjQtNjQuNGMxMC4yLTcuNiwyMy4zLDQuNSwxNi44LDE1LjRjLTI0LjgsNDEuOC03OS45LDk5LjYtMTk3LjMsMTExLjhjMCwwLDE5LjksMjUuMiw0Mi40LDQ4DQoJCWM5LjQsOS42LTAuMywyNS41LTEzLjEsMjEuNGMtMjcuNi04LjgtNjEuNi0yNC43LTkwLjYtNTIuOWMwLDAtMi40LDU2LjcsNS41LDEwMi45YzIuMiwxMi43LTEzLDIxLTIyLjMsMTIuMQ0KCQlDNTMxLDQ0OC40LDUwOC44LDQwOS4yLDUxNCwzMzFjMCwwLTEwNS4zLDM0LjgtMjM3LjItMTExLjVjLTkuNi0xMC43LDIuNy0yNi44LDE1LjUtMjAuMmM2MS4zLDMxLjUsMTUzLjUsNzUuMSwxNzQuNCw2My43DQoJCWMwLDAtMzkuMS00Ni41LTYwLjgtOTMuN2MtNS0xMS4xLDkuNC00MC45LDE3LjUtMzEuOWMzMi44LDM2LjMsODMuNCwxMDQuMiwxMTYuNCwxMjYuN2MwLDAtMy42LTY1LjMtNjYuOS0xNjYuOA0KCQljLTEwLjQtMTYuNyw3LTM4LjEsMTkuNi01My4xTDUwNywyNi44YzEzLTE1LjUsMzgtMTAuNiw0NC4yLDguOEM1NjYuNiw4My42LDU4Ny40LDE5MC42LDU4NC4xLDI3OC40eiIvPg0KPC9nPg0KPGcgaWQ9IlBvbW9Cb3QiIGNsYXNzPSJzdDQiPg0KCTxnIGNsYXNzPSJzdDUiPg0KCQk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTQ0OS41LDE0Mi40Yy03LjcsMC0xNCw0LjgtMTQsMTAuN3M2LjMsMTAuNywxNCwxMC43YzcuNywwLDE0LTQuOCwxNC0xMC43DQoJCQlDMTQ2My41LDE0Ny4yLDE0NTcuMiwxNDIuNCwxNDQ5LjUsMTQyLjR6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xMzQwLjksMTQyLjRjLTcuNywwLTE0LDQuOC0xNCwxMC43czYuMywxMC43LDE0LDEwLjdzMTQtNC44LDE0LTEwLjcNCgkJCUMxMzU0LjksMTQ3LjIsMTM0OC42LDE0Mi40LDEzNDAuOSwxNDIuNHoiLz4NCgk8L2c+DQoJPGcgY2xhc3M9InN0NSI+DQoJCTxwYXRoIGQ9Ik0xNDQ1LjYsMTE1LjdjLTYuOCwwLTEyLjMsNS41LTEyLjMsMTIuM3M1LjUsMTIuMywxMi4zLDEyLjNzMTIuMy01LjUsMTIuMy0xMi4zUzE0NTIuMywxMTUuNywxNDQ1LjYsMTE1Ljd6Ii8+DQoJCTxwYXRoIGQ9Ik0xMzQ0LjksMTE1LjdjLTYuOCwwLTEyLjMsNS41LTEyLjMsMTIuM3M1LjUsMTIuMywxMi4zLDEyLjNzMTIuMy01LjUsMTIuMy0xMi4zUzEzNTEuNywxMTUuNywxMzQ0LjksMTE1Ljd6Ii8+DQoJCTxwYXRoIGQ9Ik0xNDA4LDEzNC4zYy0xLjIsMC0yLjIsMS4xLTIuMiwyLjRjMCw1LjEtNC44LDkuMy0xMC42LDkuM2MtNS44LDAtMTAuNi00LjItMTAuNi05LjNjMC0xLjMtMS0yLjQtMi4yLTIuNA0KCQkJcy0yLjIsMS4xLTIuMiwyLjRjMCw3LjgsNi43LDE0LjEsMTUsMTQuMXMxNS02LjMsMTUtMTQuMUMxNDEwLjIsMTM1LjQsMTQwOS4yLDEzNC4zLDE0MDgsMTM0LjN6Ii8+DQoJPC9nPg0KCTxwYXRoIGNsYXNzPSJzdDYiIGQ9Ik0xNTI3LjIsMTE5LjFjMCwyNC43LTkuNiw0NC43LTIxLjQsNDQuN3MtNi42LTIzLjUtNi42LTQ4LjFjMC0yNC43LTUuMi00MS4yLDYuNi00MS4yDQoJCUMxNTE3LjYsNzQuNCwxNTI3LjIsOTQuNCwxNTI3LjIsMTE5LjF6Ii8+DQoJPHBhdGggY2xhc3M9InN0NiIgZD0iTTEzOTUuMiwxOC44YzI0LjcsMCw0NC43LDkuNiw0NC43LDIxLjRzLTIzLjQsNi42LTQ4LjEsNi42cy00MS4yLDUuMi00MS4yLTYuNlMxMzcwLjYsMTguOCwxMzk1LjIsMTguOHoiLz4NCgk8cGF0aCBjbGFzcz0ic3Q2IiBkPSJNMTI2My45LDExOS4xYzAsMjQuNyw5LjYsNDQuNywyMS40LDQ0LjdzNi42LTIzLjUsNi42LTQ4LjFjMC0yNC43LDUuMi00MS4yLTYuNi00MS4yDQoJCVMxMjYzLjksOTQuNCwxMjYzLjksMTE5LjF6Ii8+DQoJPHBhdGggY2xhc3M9InN0NyIgZD0iTTE0MTQuNSw0Ni41YzAsMCwxOC40LTEwLjIsMzIuOC00Ni40YzEuNS0zLjcsNi45LTIuOCw3LjUsMS4xYzEuMiw5LjItMSwyNy41LTE4LDQzLjljMCwwLDE2LjEtMS4zLDM3LjItMTYuOQ0KCQljMi43LTIsNi4xLDEuMiw0LjQsNC4xYy02LjUsMTEtMjEsMjYuMi01MS45LDI5LjRjMCwwLDUuMiw2LjYsMTEuMiwxMi42YzIuNSwyLjUtMC4xLDYuNy0zLjQsNS42Yy03LjMtMi4zLTE2LjItNi41LTIzLjgtMTMuOQ0KCQljMCwwLTAuNiwxNC45LDEuNCwyNy4xYzAuNiwzLjMtMy40LDUuNS01LjksMy4yYy01LjMtNS4xLTExLjItMTUuNC05LjgtMzZjMCwwLTI3LjcsOS4yLTYyLjUtMjkuNGMtMi41LTIuOCwwLjctNy4xLDQuMS01LjMNCgkJYzE2LjIsOC4zLDQwLjQsMTkuOCw0NS45LDE2LjhjMCwwLTEwLjMtMTIuMi0xNi0yNC43Yy0xLjMtMi45LDIuNS0xMC44LDQuNi04LjRjOC42LDkuNiwyMiwyNy40LDMwLjYsMzMuM2MwLDAtMC45LTE3LjItMTcuNi00My45DQoJCWMtMi43LTQuNCwxLjgtMTAsNS4yLTE0bDMuOC00LjVjMy40LTQuMSwxMC0yLjgsMTEuNiwyLjNDMTQwOS45LTQuNywxNDE1LjQsMjMuNCwxNDE0LjUsNDYuNXoiLz4NCjwvZz4NCjxnIGNsYXNzPSJzdDQiPg0KCTxnIGNsYXNzPSJzdDUiPg0KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNzA5LjIsNTEzLjFjLTE4LjMsMC0zMy4zLDExLjQtMzMuMywyNS40YzAsMTQsMTQuOSwyNS40LDMzLjMsMjUuNGMxOC4zLDAsMzMuMy0xMS40LDMzLjMtMjUuNA0KCQkJQzc0Mi41LDUyNC41LDcyNy42LDUxMy4xLDcwOS4yLDUxMy4xeiIvPg0KCQk8cGF0aCBjbGFzcz0ic3Q4IiBkPSJNNDUwLjksNTEzLjFjLTE4LjMsMC0zMy4zLDExLjQtMzMuMywyNS40YzAsMTQsMTQuOSwyNS40LDMzLjMsMjUuNGMxOC4zLDAsMzMuMy0xMS40LDMzLjMtMjUuNA0KCQkJQzQ4NC4xLDUyNC41LDQ2OS4yLDUxMy4xLDQ1MC45LDUxMy4xeiIvPg0KCTwvZz4NCgk8ZyBjbGFzcz0ic3Q1Ij4NCgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTY5OS44LDQ0OS41Yy0xNi4xLDAtMjkuMiwxMy4xLTI5LjIsMjkuMnMxMy4xLDI5LjIsMjkuMiwyOS4yYzE2LjEsMCwyOS4yLTEzLjEsMjkuMi0yOS4yDQoJCQlDNzI5LDQ2Mi42LDcxNS45LDQ0OS41LDY5OS44LDQ0OS41eiIvPg0KCQk8cGF0aCBjbGFzcz0ic3Q5IiBkPSJNNDYwLjMsNDQ5LjVjLTE2LjEsMC0yOS4yLDEzLjEtMjkuMiwyOS4yczEzLjEsMjkuMiwyOS4yLDI5LjJjMTYuMSwwLDI5LjItMTMuMSwyOS4yLTI5LjINCgkJCUM0ODkuNSw0NjIuNiw0NzYuNCw0NDkuNSw0NjAuMyw0NDkuNXoiLz4NCgkJPHBhdGggY2xhc3M9InN0OSIgZD0iTTYxMC41LDQ5My45Yy0yLjksMC01LjIsMi42LTUuMiw1LjdjMCwxMi4yLTExLjMsMjIuMS0yNS4yLDIyLjFjLTEzLjksMC0yNS4yLTkuOS0yNS4yLTIyLjENCgkJCWMwLTMuMi0yLjQtNS43LTUuMi01LjdjLTIuOSwwLTUuMiwyLjYtNS4yLDUuN2MwLDE4LjUsMTYsMzMuNiwzNS43LDMzLjZzMzUuNy0xNSwzNS43LTMzLjZDNjE1LjcsNDk2LjUsNjEzLjQsNDkzLjksNjEwLjUsNDkzLjl6DQoJCQkiLz4NCgk8L2c+DQoJPHBhdGggY2xhc3M9InN0MTAiIGQ9Ik01ODAsMjE5LjFjNTguNywwLDEwNi4yLDIyLjgsMTA2LjIsNTAuOXMtNTUuOCwxNS43LTExNC40LDE1LjdzLTk4LDEyLjQtOTgtMTUuN1M1MjEuNCwyMTkuMSw1ODAsMjE5LjF6Ii8+DQoJPHBhdGggY2xhc3M9InN0MTAiIGQ9Ik04OTMuOSw0NTcuN2MwLDU4LjctMjIuOCwxMDYuMy01MC45LDEwNi4zcy0xNS43LTU1LjgtMTUuNy0xMTQuNHMtMTIuNC05OCwxNS43LTk4Uzg5My45LDM5OSw4OTMuOSw0NTcuN3oiDQoJCS8+DQoJPHBhdGggY2xhc3M9InN0NyIgZD0iTTYyNiwyODVjMCwwLDQzLjgtMjQuMiw3Ny45LTExMC4zYzMuNS04LjcsMTYuNS02LjcsMTcuNywyLjZjMi45LDIxLjktMi4zLDY1LjQtNDIuOCwxMDQuNA0KCQljMCwwLDM4LjQtMyw4OC41LTQwLjNjNi40LTQuNywxNC42LDIuOCwxMC41LDkuNmMtMTUuNSwyNi4yLTUwLDYyLjQtMTIzLjUsNzBjMCwwLDEyLjUsMTUuOCwyNi41LDMwLjFjNS45LDYtMC4yLDE1LjktOC4yLDEzLjQNCgkJYy0xNy4zLTUuNS0zOC42LTE1LjUtNTYuNy0zMy4xYzAsMC0xLjUsMzUuNSwzLjQsNjQuNWMxLjMsNy45LTguMiwxMy4xLTE0LDcuNmMtMTIuNy0xMi0yNi42LTM2LjYtMjMuMy04NS42DQoJCWMwLDAtNjUuOSwyMS44LTE0OC41LTY5LjhjLTYtNi43LDEuNy0xNi44LDkuNy0xMi42YzM4LjQsMTkuOCw5Ni4xLDQ3LDEwOS4yLDM5LjljMCwwLTI0LjUtMjkuMS0zOC01OC43Yy0zLjItNi45LDUuOS0yNS42LDExLTIwDQoJCWMyMC41LDIyLjcsNTIuMiw2NS4zLDcyLjksNzkuM2MwLDAtMi4zLTQwLjktNDEuOS0xMDQuNWMtNi41LTEwLjQsNC40LTIzLjgsMTIuMy0zMy4zbDkuMS0xMC44YzguMi05LjcsMjMuOC02LjYsMjcuNyw1LjUNCgkJQzYxNSwxNjMuMSw2MjguMSwyMzAsNjI2LDI4NXoiLz4NCgk8cGF0aCBjbGFzcz0ic3QxMCIgZD0iTTI2Ny44LDQ1Ny43YzAsNTguNywyMi44LDEwNi4zLDUwLjksMTA2LjNzMTUuNy01NS44LDE1LjctMTE0LjRzMTIuNC05OC0xNS43LTk4DQoJCUMyOTAuNiwzNTEuNCwyNjcuOCwzOTksMjY3LjgsNDU3Ljd6Ii8+DQo8L2c+DQo8L3N2Zz4NCg=="
         : "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K";
-      // Si su burbuja está abierta, el tip pasa a la clase del modo nuevo.
-      if (pomoBurbuja.classList.contains("open")) pintarTip();
+      // El Pomi pequeño de la cabecera del chat cambia con él.
+      pomoChatImg.src = pomoImg.src;
+      // Si el chat está abierto, se repinta con los colores del modo nuevo.
+      if (pomoAbierto) pintarChatPomi();
       document.querySelectorAll(".modes button").forEach(function (b) {
         b.classList.toggle("active", b.dataset.mode === modo);
       });
@@ -1845,7 +2196,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { cerrarPanel(); dropdown.classList.remove("open"); alternarPomo(false); }
       // Espacio arranca o pausa, salvo si hay un botón enfocado: ahí lo activa.
-      if (e.code === "Space" && !overlay.classList.contains("open") &&
+      if (e.code === "Space" && !overlay.classList.contains("open") && !pomoAbierto &&
           !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) {
         e.preventDefault();
         if (estado.corriendo) pausar(); else arrancar();
@@ -2332,9 +2683,16 @@
       document.querySelector(".tasks").setAttribute("aria-label", t("tasks"));
       // Pomo también habla el idioma elegido.
       pomoBtn.setAttribute("aria-label", t("pomoLabel"));
+      pomoChat.setAttribute("aria-label", t("pomoLabel"));
+      document.querySelectorAll("[data-pomi-opcion]").forEach(function (boton) {
+        boton.querySelector(".pomo-opcion-texto").textContent =
+          t(POMI_ETIQUETAS[boton.dataset.pomiOpcion]);
+      });
+      document.getElementById("pomoVolver").textContent = t("pomiVolver");
       document.getElementById("pomoOtro").textContent = t("anotherTip");
+      document.getElementById("pomoEmpezar").textContent = t("pomiEmpezar");
       document.getElementById("pomoCerrar").setAttribute("aria-label", t("close"));
-      if (pomoBurbuja.classList.contains("open")) pintarTip();
+      if (pomoAbierto) pintarChatPomi();
       pintarCuenta();
       pintarTareas(); pintarActual();
     }
