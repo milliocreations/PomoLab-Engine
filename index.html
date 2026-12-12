@@ -804,14 +804,43 @@
     .add-task button svg { width: 22px; height: 22px; }
 
     /* Lista de tareas: cada tarjeta cambia con el modo. */
-    .task-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+    .task-list { position: relative; list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
     .task {
-      display: flex; align-items: center; gap: 11px;
+      display: flex; align-items: center; gap: 9px;
       background: var(--task-card-bg); color: var(--task-card-ink);
       border-radius: 16px; padding: 10px 12px; cursor: pointer;
       border: 3px solid transparent;
+      /* Al arrastrar no se selecciona el texto ni sale el menú del móvil. */
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+      /* Deslizar sobre el recuadro sigue haciendo scroll; el arrastre */
+      /* con dedo empieza al mantener pulsado o desde el asa. */
+      touch-action: pan-y;
       transition: background-color .6s ease, color .6s ease, border-color .3s ease;
     }
+    /* Asa de seis puntos: desde ahí se arrastra al instante, también */
+    /* con el dedo, sin pelearse con el scroll de la página. */
+    .task .drag-handle {
+      width: 26px; height: 40px; min-height: 40px; flex: none; margin-left: -5px;
+      display: grid; place-items: center; border-radius: 10px;
+      color: var(--task-card-muted); cursor: grab; touch-action: none;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .task .drag-handle svg { width: 14px; height: 22px; display: block; }
+    .task .drag-handle:hover { background: var(--task-del-hover); color: var(--task-card-ink); }
+    .task .drag-handle:active { cursor: grabbing; }
+    /* Recuadro en el aire mientras se arrastra: borde del modo y sombra. */
+    .task.dragging {
+      position: absolute; z-index: 30; cursor: grabbing;
+      border-color: var(--task-selected);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, .30);
+    }
+    /* Hueco punteado donde caerá la tarea al soltar, en el color del modo: */
+    /* verde en Pomodoro y corto, burdeos en largo. */
+    .task-placeholder {
+      border: 3px dashed var(--task-selected); border-radius: 16px;
+      background: transparent; list-style: none; flex: none;
+    }
+    body.arrastrando-tarea, body.arrastrando-tarea .task { cursor: grabbing; }
     /* Borde de la tarea elegida, visible sobre su tarjeta. */
     .task.selected { border-color: var(--task-selected); }
     /* Círculo para marcar hecha, en tono suave de la tarjeta. */
@@ -1446,7 +1475,9 @@
       </div>
 
       <!-- Puntos del ciclo de cuatro pomodoros. -->
-      <div class="cycle" id="cycleDots" aria-hidden="true">
+      <div class="cycle" id="cycleDots" role="img"
+           aria-label="Cuatro puntos, cuatro pomodoros: al completarlos toca el descanso largo."
+           title="Cuatro puntos, cuatro pomodoros: al completarlos toca el descanso largo.">
         <span></span><span></span><span></span><span></span>
       </div>
       <!-- Tarea en la que estás ahora. -->
@@ -1587,6 +1618,8 @@
         done: "hechas",
         menu: "Menú", reset: "Reiniciar", loop: "Bucle", add: "Añadir", close: "Cerrar",
         markDone: "Marcar hecha", deleteTask: "Borrar tarea", timerLabel: "Temporizador",
+        dragTask: "Arrastrar para ordenar", taskMoved: "Orden guardado",
+        cycleLabel: "Cuatro puntos, cuatro pomodoros: al completarlos toca el descanso largo.",
         // Pomo: nombre para lectores de pantalla y botón de otro tip.
         pomoLabel: "Pomi, tu asistente", anotherTip: "Otro tip",
         // Chat de Pomi: saludo, opciones y respuestas cortas.
@@ -1598,7 +1631,7 @@
         pomiIntroAnsiedad: "Estoy aquí contigo. Respira conmigo:",
         pomiUsoLineas: [
           "Elige Pomodoro, Corto o Largo y pulsa START.",
-          "Añade tareas y toca una para enfocarte en ella.",
+          "Añade tareas, toca una para enfocarte en ella y arrastra los recuadros para priorizar.",
           "El botón de bucle repite el ciclo o solo esta fase.",
           "En el menú tienes Seguimiento, ajustes, idiomas y tu cuenta."
         ],
@@ -1666,6 +1699,8 @@
         done: "done",
         menu: "Menu", reset: "Reset", loop: "Repeat", add: "Add", close: "Close",
         markDone: "Mark done", deleteTask: "Delete task", timerLabel: "Timer",
+        dragTask: "Drag to reorder", taskMoved: "Order saved",
+        cycleLabel: "Four dots, four pomodoros: completing them brings the long break.",
         // Pomo en inglés.
         pomoLabel: "Pomi, your assistant", anotherTip: "Another tip",
         // Chat de Pomi en inglés.
@@ -1677,7 +1712,7 @@
         pomiIntroAnsiedad: "I'm here with you. Breathe with me:",
         pomiUsoLineas: [
           "Pick Pomodoro, Short or Long and press START.",
-          "Add tasks and tap one to focus on it.",
+          "Add tasks, tap one to focus on it, and drag the cards to prioritize.",
           "The repeat button loops the cycle or just this phase.",
           "The menu holds Tracking, settings, languages and your account."
         ],
@@ -1744,6 +1779,8 @@
         done: "terminées",
         menu: "Menu", reset: "Réinitialiser", loop: "Boucle", add: "Ajouter", close: "Fermer",
         markDone: "Marquer comme terminée", deleteTask: "Supprimer la tâche", timerLabel: "Minuteur",
+        dragTask: "Glisser pour réordonner", taskMoved: "Ordre enregistré",
+        cycleLabel: "Quatre points, quatre pomodoros : une fois terminés, c'est la pause longue.",
         // Pomo en francés.
         pomoLabel: "Pomi, ton assistant", anotherTip: "Autre conseil",
         // Chat de Pomi en francés.
@@ -1755,7 +1792,7 @@
         pomiIntroAnsiedad: "Je suis là avec toi. Respire avec moi :",
         pomiUsoLineas: [
           "Choisis Pomodoro, Court ou Long et appuie sur START.",
-          "Ajoute des tâches et touche-en une pour te concentrer dessus.",
+          "Ajoute des tâches, touche-en une pour te concentrer dessus et glisse les cartes pour prioriser.",
           "Le bouton boucle répète le cycle ou seulement cette phase.",
           "Dans le menu : Suivi, réglages, langues et ton compte."
         ],
@@ -1822,6 +1859,8 @@
         done: "completate",
         menu: "Menu", reset: "Riavvia", loop: "Ripetizione", add: "Aggiungi", close: "Chiudi",
         markDone: "Segna come completata", deleteTask: "Elimina attività", timerLabel: "Timer",
+        dragTask: "Trascina per riordinare", taskMoved: "Ordine salvato",
+        cycleLabel: "Quattro punti, quattro pomodori: completati quelli, arriva la pausa lunga.",
         // Pomo en italiano.
         pomoLabel: "Pomi, il tuo assistente", anotherTip: "Altro consiglio",
         // Chat de Pomi en italiano.
@@ -1833,7 +1872,7 @@
         pomiIntroAnsiedad: "Sono qui con te. Respira con me:",
         pomiUsoLineas: [
           "Scegli Pomodoro, Breve o Lunga e premi START.",
-          "Aggiungi attività e toccane una per concentrarti su quella.",
+          "Aggiungi attività, toccane una per concentrarti su quella e trascina le schede per dare priorità.",
           "Il pulsante di ripetizione ripete il ciclo o solo questa fase.",
           "Nel menu trovi Monitoraggio, impostazioni, lingue e il tuo account."
         ],
@@ -1900,6 +1939,8 @@
         done: "concluídas",
         menu: "Menu", reset: "Reiniciar", loop: "Repetição", add: "Adicionar", close: "Fechar",
         markDone: "Marcar como concluída", deleteTask: "Eliminar tarefa", timerLabel: "Temporizador",
+        dragTask: "Arrastar para reordenar", taskMoved: "Ordem guardada",
+        cycleLabel: "Quatro pontos, quatro pomodoros: ao completá-los, vem a pausa longa.",
         // Pomo en portugués.
         pomoLabel: "Pomi, o teu assistente", anotherTip: "Outra dica",
         // Chat de Pomi en portugués.
@@ -1911,7 +1952,7 @@
         pomiIntroAnsiedad: "Estou aqui contigo. Respira comigo:",
         pomiUsoLineas: [
           "Escolhe Pomodoro, Curto ou Longo e prime START.",
-          "Adiciona tarefas e toca numa para te concentrares nela.",
+          "Adiciona tarefas, toca numa para te concentrares nela e arrasta os cartões para priorizar.",
           "O botão de repetição repete o ciclo ou só esta fase.",
           "No menu tens Acompanhamento, definições, idiomas e a tua conta."
         ],
@@ -1978,6 +2019,8 @@
         done: "erledigt",
         menu: "Menü", reset: "Zurücksetzen", loop: "Wiederholung", add: "Hinzufügen", close: "Schließen",
         markDone: "Als erledigt markieren", deleteTask: "Aufgabe löschen", timerLabel: "Timer",
+        dragTask: "Ziehen zum Sortieren", taskMoved: "Reihenfolge gespeichert",
+        cycleLabel: "Vier Punkte, vier Pomodoros: Danach kommt die lange Pause.",
         // Pomo en alemán.
         pomoLabel: "Pomi, dein Assistent", anotherTip: "Nächster Tipp",
         // Chat de Pomi en alemán.
@@ -1989,7 +2032,7 @@
         pomiIntroAnsiedad: "Ich bin bei dir. Atme mit mir:",
         pomiUsoLineas: [
           "Wähle Pomodoro, Kurz oder Lang und drücke START.",
-          "Füge Aufgaben hinzu und tippe eine an, um dich darauf zu fokussieren.",
+          "Füge Aufgaben hinzu, tippe eine an, um dich darauf zu fokussieren, und ziehe die Karten, um zu priorisieren.",
           "Die Wiederholungstaste wiederholt den Zyklus oder nur diese Phase.",
           "Im Menü findest du Verlauf, Einstellungen, Sprachen und dein Konto."
         ],
@@ -2034,6 +2077,8 @@
       fuenteReloj: "fredoka",
       tareas: [],
       tareaActual: null,
+      // Cuándo se ordenó la lista: al fusionar con Drive gana el orden nuevo.
+      ordenEn: 0,
       // Cuándo cambiaron los ajustes: al fusionar con Drive gana el más nuevo.
       ajustesEn: 0,
       // Ids de tareas borradas: para que no resuciten al fusionar con Drive.
@@ -2223,6 +2268,7 @@
         fuenteReloj: estado.fuenteReloj,
         tareas: estado.tareas,
         tareaActual: estado.tareaActual,
+        ordenEn: estado.ordenEn,
         tareasBorradas: estado.tareasBorradas,
         historial: estado.historial
       };
@@ -2269,6 +2315,12 @@
         estado.ajustesEn = datos.ajustesEn || 0;
         if (Array.isArray(datos.tareas)) estado.tareas = datos.tareas;
         estado.tareaActual = datos.tareaActual || null;
+        estado.ordenEn = datos.ordenEn || 0;
+        // La lista vuelve en el orden guardado, no en el de creación.
+        estado.tareas.sort(function (a, b) {
+          return (typeof a.orden === "number" ? a.orden : 1e9)
+               - (typeof b.orden === "number" ? b.orden : 1e9);
+        });
         if (Array.isArray(datos.tareasBorradas)) estado.tareasBorradas = datos.tareasBorradas;
         if (datos.historial && typeof datos.historial === "object") estado.historial = datos.historial;
       } catch (e) { /* Datos dañados: se empieza de cero, sin romper nada. */ }
@@ -2509,6 +2561,206 @@
       avisar(t(["repeatOff", "repeatAll", "repeatOne"][estado.bucle]));
     });
 
+    // ---------- Ordenar tareas arrastrando los recuadros ----------
+    // Con ratón se arrastra el recuadro entero. Con dedo se mantiene
+    // pulsado un momento, o se arrastra desde los seis puntos: así el
+    // deslizamiento normal para hacer scroll no se rompe. Al soltar,
+    // el orden nuevo se guarda como el resto: navegador y Drive.
+    var arrastre = null;    // Arrastre en curso o a punto de empezar.
+    var ultimoArrastre = 0; // Para que soltar no cuente como tocar.
+
+    // Apunta la posición de cada tarea y guarda el orden nuevo.
+    function guardarOrden() {
+      estado.tareas.forEach(function (tarea, i) { tarea.orden = i; });
+      estado.ordenEn = Date.now();
+      guardarDatos();
+    }
+
+    // Mueve una tarea a otra posición. Devuelve si cambió algo.
+    function moverTarea(id, nuevoIndice) {
+      var viejo = estado.tareas.findIndex(function (x) { return x.id === id; });
+      if (viejo < 0) return false;
+      nuevoIndice = Math.max(0, Math.min(estado.tareas.length - 1, nuevoIndice));
+      if (viejo === nuevoIndice) return false;
+      var movida = estado.tareas.splice(viejo, 1)[0];
+      estado.tareas.splice(nuevoIndice, 0, movida);
+      guardarOrden();
+      return true;
+    }
+
+    // Prepara un recuadro para arrastrarse y su asa para el teclado.
+    function activarArrastre(li, tarea, asa) {
+      // Con el asa enfocada, las flechas suben y bajan la tarea.
+      asa.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        var i = estado.tareas.findIndex(function (x) { return x.id === tarea.id; });
+        if (moverTarea(tarea.id, i + (e.key === "ArrowDown" ? 1 : -1))) {
+          pintarTareas(); pintarActual();
+          var nueva = listaTareas.querySelector('[data-id="' + tarea.id + '"] .drag-handle');
+          if (nueva) nueva.focus();
+          avisar(t("taskMoved"));
+        }
+      });
+      // Mantener pulsado no debe abrir el menú del móvil.
+      li.addEventListener("contextmenu", function (e) {
+        if (arrastre) e.preventDefault();
+      });
+      li.addEventListener("pointerdown", function (e) {
+        if (arrastre || estado.tareas.length < 2) return;
+        if (e.button !== undefined && e.button > 0) return;
+        // Completar y borrar siguen siendo toques normales.
+        if (e.target.closest(".check,.del")) return;
+        var desdeAsa = !!e.target.closest(".drag-handle");
+        arrastre = {
+          id: tarea.id, li: li, pointerId: e.pointerId, tipo: e.pointerType,
+          desdeAsa: desdeAsa, x0: e.clientX, y0: e.clientY,
+          x: e.clientX, y: e.clientY, activo: false, hueco: null,
+          temporizador: null, autoScroll: null,
+          scrollY0: window.scrollY, listaScroll0: listaTareas.scrollTop
+        };
+        // Con dedo sobre el recuadro se espera un poco: si la persona
+        // desliza enseguida, es scroll y no arrastre.
+        if (e.pointerType !== "mouse" && !desdeAsa) {
+          arrastre.temporizador = setTimeout(function () {
+            if (arrastre && arrastre.id === tarea.id) {
+              empezarArrastre();
+              if (navigator.vibrate) navigator.vibrate(15);
+            }
+          }, 300);
+        }
+      });
+    }
+
+    // Levanta el recuadro y deja un hueco punteado en su sitio.
+    function empezarArrastre() {
+      var a = arrastre;
+      if (!a || a.activo) return;
+      clearTimeout(a.temporizador);
+      var li = a.li;
+      var rect = li.getBoundingClientRect();
+      var izquierda = li.offsetLeft, arriba = li.offsetTop;
+      var hueco = document.createElement("li");
+      hueco.className = "task-placeholder";
+      hueco.style.height = rect.height + "px";
+      hueco.setAttribute("aria-hidden", "true");
+      listaTareas.insertBefore(hueco, li.nextSibling);
+      a.hueco = hueco;
+      a.activo = true;
+      li.style.width = rect.width + "px";
+      li.style.left = izquierda + "px";
+      li.style.top = arriba + "px";
+      li.classList.add("dragging");
+      // El recuadro en el aire va al final: el hueco manda en la lista.
+      listaTareas.appendChild(li);
+      listaTareas.classList.add("arrastrando");
+      document.body.classList.add("arrastrando-tarea");
+      moverArrastre();
+      // Cerca del borde, la página o la lista se desplazan solas.
+      a.autoScroll = setInterval(function () {
+        if (!arrastre || !arrastre.activo) return;
+        var paso = arrastre.y < 80 ? -12
+          : arrastre.y > window.innerHeight - 80 ? 12 : 0;
+        if (!paso) return;
+        var antes = listaTareas.scrollTop;
+        listaTareas.scrollTop += paso;
+        if (listaTareas.scrollTop === antes) window.scrollBy(0, paso);
+        moverArrastre();
+      }, 50);
+    }
+
+    // Sigue al dedo o al ratón y mueve el hueco a donde caería.
+    function moverArrastre() {
+      var a = arrastre;
+      if (!a || !a.activo) return;
+      var dy = (a.y - a.y0) + (window.scrollY - a.scrollY0)
+             + (listaTareas.scrollTop - a.listaScroll0);
+      a.li.style.transform = "translateY(" + dy + "px)";
+      // Caería antes del primer recuadro cuyo centro quede bajo el dedo.
+      var destino = null;
+      listaTareas.querySelectorAll(".task:not(.dragging)").forEach(function (otra) {
+        if (destino) return;
+        var r = otra.getBoundingClientRect();
+        if (a.y < r.top + r.height / 2) destino = otra;
+      });
+      var yaEsta = destino ? a.hueco.nextElementSibling === destino
+        : !a.hueco.nextElementSibling || a.hueco.nextElementSibling === a.li;
+      if (yaEsta) return;
+      // Los demás recuadros se apartan con un deslizamiento suave.
+      var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var antes = {};
+      if (suave) listaTareas.querySelectorAll(".task:not(.dragging)").forEach(function (otra) {
+        antes[otra.dataset.id] = otra.getBoundingClientRect().top;
+      });
+      if (destino) listaTareas.insertBefore(a.hueco, destino);
+      else listaTareas.insertBefore(a.hueco, a.li);
+      if (suave) listaTareas.querySelectorAll(".task:not(.dragging)").forEach(function (otra) {
+        var delta = (antes[otra.dataset.id] || 0) - otra.getBoundingClientRect().top;
+        if (!delta) return;
+        otra.style.transition = "none";
+        otra.style.transform = "translateY(" + delta + "px)";
+        requestAnimationFrame(function () {
+          otra.style.transition = "transform .18s ease";
+          otra.style.transform = "";
+          setTimeout(function () { otra.style.transition = ""; }, 200);
+        });
+      });
+    }
+
+    // Suelta el recuadro: aplica el orden del hueco y lo guarda.
+    function terminarArrastre(cancelado) {
+      var a = arrastre;
+      arrastre = null;
+      if (!a) return;
+      clearTimeout(a.temporizador);
+      clearInterval(a.autoScroll);
+      if (!a.activo) return;
+      var nuevoIndice = 0;
+      var nodo = a.hueco.previousElementSibling;
+      while (nodo) {
+        if (nodo.classList.contains("task") && nodo !== a.li) nuevoIndice++;
+        nodo = nodo.previousElementSibling;
+      }
+      a.hueco.remove();
+      a.li.classList.remove("dragging");
+      a.li.style.width = a.li.style.left = a.li.style.top = a.li.style.transform = "";
+      listaTareas.classList.remove("arrastrando");
+      document.body.classList.remove("arrastrando-tarea");
+      ultimoArrastre = Date.now();
+      if (!cancelado && moverTarea(a.id, nuevoIndice)) avisar(t("taskMoved"));
+      pintarTareas(); pintarActual();
+    }
+
+    // El dedo o el ratón se mueven por toda la ventana al arrastrar.
+    window.addEventListener("pointermove", function (e) {
+      if (!arrastre || e.pointerId !== arrastre.pointerId) return;
+      arrastre.x = e.clientX;
+      arrastre.y = e.clientY;
+      if (!arrastre.activo) {
+        var distancia = Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0);
+        if ((arrastre.tipo === "mouse" || arrastre.desdeAsa) && distancia > 6) {
+          empezarArrastre();
+        } else if (distancia > 12) {
+          // Deslizó enseguida con el dedo: es scroll, no arrastre.
+          clearTimeout(arrastre.temporizador);
+          arrastre = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      moverArrastre();
+    }, { passive: false });
+    window.addEventListener("pointerup", function (e) {
+      if (arrastre && e.pointerId === arrastre.pointerId) terminarArrastre(false);
+    });
+    window.addEventListener("pointercancel", function (e) {
+      if (arrastre && e.pointerId === arrastre.pointerId) terminarArrastre(true);
+    });
+    // Con el recuadro levantado, el dedo ya no hace scroll.
+    document.addEventListener("touchmove", function (e) {
+      if (arrastre && arrastre.activo) e.preventDefault();
+    }, { passive: false });
+
     // Pinta la lista de tareas.
     function pintarTareas() {
       listaTareas.innerHTML = "";
@@ -2520,6 +2772,18 @@
       estado.tareas.forEach(function (tarea) {
         var li = document.createElement("li");
         li.className = "task" + (tarea.hecha ? " done" : "") + (tarea.id === estado.tareaActual ? " selected" : "");
+        li.dataset.id = tarea.id;
+
+        // Asa de seis puntos para arrastrar y priorizar.
+        var asa = document.createElement("button");
+        asa.type = "button";
+        asa.className = "drag-handle";
+        asa.setAttribute("aria-label", t("dragTask") + ": " + tarea.titulo);
+        asa.title = t("dragTask");
+        asa.innerHTML = '<svg viewBox="0 0 20 30" fill="currentColor" aria-hidden="true">'
+          + '<circle cx="6" cy="6" r="2.6"/><circle cx="14" cy="6" r="2.6"/>'
+          + '<circle cx="6" cy="15" r="2.6"/><circle cx="14" cy="15" r="2.6"/>'
+          + '<circle cx="6" cy="24" r="2.6"/><circle cx="14" cy="24" r="2.6"/></svg>';
 
         // Botón redondo para marcar la tarea como hecha.
         var check = document.createElement("button");
@@ -2552,6 +2816,7 @@
         del.addEventListener("click", function (e) {
           e.stopPropagation();
           estado.tareas = estado.tareas.filter(function (x) { return x.id !== tarea.id; });
+          estado.tareas.forEach(function (x, i) { x.orden = i; });
           // Se apunta el borrado: al fusionar con Drive no resucita.
           estado.tareasBorradas.push(tarea.id);
           if (estado.tareasBorradas.length > 500) estado.tareasBorradas.splice(0, estado.tareasBorradas.length - 500);
@@ -2561,13 +2826,17 @@
         });
 
         // Tocar la tarea la convierte en la actual.
+        // Soltar tras arrastrar no cuenta como tocar.
         li.addEventListener("click", function () {
+          if (Date.now() - ultimoArrastre < 350) return;
           estado.tareaActual = tarea.id;
           guardarDatos();
           pintarTareas(); pintarActual();
         });
 
-        li.appendChild(check); li.appendChild(titulo); li.appendChild(pomos); li.appendChild(del);
+        activarArrastre(li, tarea, asa);
+        li.appendChild(asa); li.appendChild(check); li.appendChild(titulo);
+        li.appendChild(pomos); li.appendChild(del);
         listaTareas.appendChild(li);
       });
     }
@@ -2578,7 +2847,8 @@
       var input = document.getElementById("taskInput");
       var texto = input.value.trim();
       if (!texto) return;
-      var tarea = { id: Date.now() + Math.random(), titulo: texto, hecha: false, pomos: 0, modificadaEn: Date.now() };
+      var tarea = { id: Date.now() + Math.random(), titulo: texto, hecha: false, pomos: 0,
+                    orden: estado.tareas.length, modificadaEn: Date.now() };
       estado.tareas.push(tarea);
       if (!estado.tareaActual) estado.tareaActual = tarea.id;
       input.value = "";
@@ -3100,6 +3370,8 @@
       document.getElementById("sheetClose").setAttribute("aria-label", t("close"));
       document.querySelector(".timer-col").setAttribute("aria-label", t("timerLabel"));
       document.querySelector(".tasks").setAttribute("aria-label", t("tasks"));
+      document.getElementById("cycleDots").setAttribute("aria-label", t("cycleLabel"));
+      document.getElementById("cycleDots").title = t("cycleLabel");
       // Pomo también habla el idioma elegido.
       pomoBtn.setAttribute("aria-label", t("pomoLabel"));
       pomoChat.setAttribute("aria-label", t("pomoLabel"));
@@ -3568,19 +3840,34 @@
         if (estado.tareasBorradas.indexOf(id) === -1) estado.tareasBorradas.push(id);
       });
 
-      // Tareas: unión por id.
+      // Tareas: unión por id. El orden lo manda quien ordenó más tarde;
+      // las tareas que solo están en un lado conservan su sitio o van
+      // al final, sin pisar el orden ganador.
+      var ordenRemotoGana = (remoto.ordenEn || 0) > estado.ordenEn;
       var porId = {};
-      estado.tareas.forEach(function (tarea) { porId[tarea.id] = tarea; });
-      (remoto.tareas || []).forEach(function (rt) {
+      estado.tareas.forEach(function (tarea, i) {
+        tarea._ordenFusion = ordenRemotoGana ? 1e9 + i
+          : (typeof tarea.orden === "number" ? tarea.orden : i);
+        porId[tarea.id] = tarea;
+      });
+      (remoto.tareas || []).forEach(function (rt, i) {
         if (!rt || rt.id == null || typeof rt.titulo !== "string") return;
         var lt = porId[rt.id];
         if (!lt) {
           porId[rt.id] = {
             id: rt.id, titulo: rt.titulo, hecha: !!rt.hecha,
-            pomos: rt.pomos || 0, modificadaEn: rt.modificadaEn || 0
+            pomos: rt.pomos || 0, modificadaEn: rt.modificadaEn || 0,
+            orden: typeof rt.orden === "number" ? rt.orden : undefined,
+            _ordenFusion: ordenRemotoGana
+              ? (typeof rt.orden === "number" ? rt.orden : i)
+              : 1e9 + i
           };
         } else {
           lt.pomos = Math.max(lt.pomos || 0, rt.pomos || 0);
+          if (ordenRemotoGana && typeof rt.orden === "number") {
+            lt.orden = rt.orden;
+            lt._ordenFusion = rt.orden;
+          }
           if ((rt.modificadaEn || 0) > (lt.modificadaEn || 0)) {
             lt.titulo = rt.titulo;
             lt.hecha = !!rt.hecha;
@@ -3588,8 +3875,13 @@
           }
         }
       });
+      if (ordenRemotoGana) estado.ordenEn = remoto.ordenEn;
       estado.tareas = Object.values(porId).filter(function (tarea) {
         return estado.tareasBorradas.indexOf(tarea.id) === -1;
+      }).sort(function (a, b) { return a._ordenFusion - b._ordenFusion; });
+      estado.tareas.forEach(function (tarea, i) {
+        tarea.orden = i;
+        delete tarea._ordenFusion;
       });
 
       // Historial: por día y tarea se queda el máximo, nunca baja.
