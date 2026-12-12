@@ -857,11 +857,11 @@
       width: min(190px, 52vw); height: 4px; margin-top: 22px;
       border-radius: 99px; background: rgba(254,236,229,.28); overflow: hidden;
     }
-    /* El relleno avanza durante los 5 segundos de carga. */
+    /* El relleno avanza durante los 4 segundos de carga. */
     .splash-barra-relleno {
       height: 100%; width: 100%; border-radius: 99px; background: var(--verde);
       transform: scaleX(0); transform-origin: left center;
-      animation: splash-cargar 5s linear forwards;
+      animation: splash-cargar 4s linear forwards;
     }
     /* La barra se llena de izquierda a derecha. */
     @keyframes splash-cargar {
@@ -3558,7 +3558,7 @@
       });
     }
 
-    // Pantalla de carga inicial: 5 segundos y entra sola.
+    // Pantalla de carga inicial: 4 segundos y entra sola.
     var splash = document.getElementById("splash");
     var splashTimer = null;
     var splashFuera = false;
@@ -3583,8 +3583,8 @@
         cerrarSplash();
       }
     });
-    // Si nadie toca, entra sola a los 5 segundos.
-    splashTimer = setTimeout(cerrarSplash, 5000);
+    // Si nadie toca, entra sola a los 4 segundos.
+    splashTimer = setTimeout(cerrarSplash, 4000);
 
     // Arranque: se recupera lo guardado y se deja todo listo.
     cargarDatos();
