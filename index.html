@@ -944,6 +944,46 @@
       font-size: 1.05rem; font-weight: 800; letter-spacing: 1px;
     }
 
+    /* Botón para volver a los valores por defecto del temporizador. */
+    .sheet .reset-defaults {
+      width: 100%; margin-top: 12px; min-height: 54px; border-radius: 16px;
+      border: 2px solid var(--panel-line); background: var(--panel-soft);
+      color: var(--panel-ink); font-size: 1rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background-color .2s ease;
+    }
+    .sheet .reset-defaults:hover { background: var(--panel-hover); }
+    .sheet .reset-defaults:focus-visible { outline: 3px solid var(--panel-focus); outline-offset: 2px; }
+    /* El icono va en su círculo suave, como los demás iconos del panel. */
+    .sheet .reset-defaults .icono {
+      width: 34px; height: 34px; border-radius: 50%; flex: none;
+      display: grid; place-items: center;
+      background: var(--panel-icon); color: var(--panel-accent);
+    }
+    .sheet .reset-defaults .icono svg { width: 19px; height: 19px; }
+    .sheet .reset-defaults[hidden], .sheet .reset-confirm[hidden] { display: none; }
+
+    /* Confirmación simple antes de restablecer, para no hacerlo sin querer. */
+    .sheet .reset-confirm {
+      margin-top: 12px; padding: 16px; border-radius: 16px;
+      background: var(--panel-soft); border: 2px solid var(--panel-line);
+    }
+    .sheet .reset-confirm p { margin: 0; font-weight: 600; }
+    .sheet .reset-confirm .botones { display: flex; gap: 10px; margin-top: 14px; }
+    .sheet .reset-confirm button {
+      flex: 1; min-height: 50px; border-radius: 14px;
+      font-size: 1rem; font-weight: 800; padding: 8px 10px;
+    }
+    .sheet .reset-confirm .cancelar {
+      border: 2px solid var(--panel-line);
+      background: var(--panel-field); color: var(--panel-field-ink);
+    }
+    .sheet .reset-confirm .confirmar {
+      background: var(--panel-accent); color: var(--panel-accent-ink);
+    }
+    .sheet .reset-confirm .confirmar:hover { background: var(--panel-accent-hover); }
+    .sheet .reset-confirm button:focus-visible { outline: 3px solid var(--panel-focus); outline-offset: 2px; }
+
     /* Panel de reportar un fallo: etiqueta y caja de texto grande. */
     /* Usa los colores del panel de cada modo, como los demás campos. */
     .report-label { display: block; margin-top: 18px; font-weight: 800; font-size: 1.02rem; }
@@ -1628,6 +1668,11 @@
         repeatOff: "Bucle apagado", repeatAll: "Bucle: repetir ciclo", repeatOne: "Bucle: repetir esta fase",
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fuente del reloj",
+        // Restablecer el temporizador a sus valores por defecto.
+        resetDefaults: "Restablecer valores por defecto",
+        resetDefaultsAsk: "¿Volver a 25 / 5 / 15 y a los demás ajustes originales del temporizador? Tus tareas y tu seguimiento no se tocan.",
+        resetDefaultsYes: "Sí, restablecer", cancel: "Cancelar",
+        resetDefaultsDone: "Valores por defecto restablecidos",
         statPomos: "Pomodoros", statFocus: "Min de enfoque", statTasks: "Tareas hechas",
         summary: "Resumen", detail: "Detalle", activity: "Actividad", focusChart: "Enfoque",
         focusHours: "Horas de enfoque", daysUsed: "Días de uso", streakDays: "Racha de días",
@@ -1717,6 +1762,11 @@
         repeatOff: "Repeat off", repeatAll: "Repeat: full cycle", repeatOne: "Repeat: this phase",
         sound: "Sound when done", vibrate: "Vibrate when done",
         minutes: "Minutes", apply: "Apply", clockFont: "Clock font",
+        // Reset the timer to its default values.
+        resetDefaults: "Reset to defaults",
+        resetDefaultsAsk: "Go back to 25 / 5 / 15 and the other original timer settings? Your tasks and tracking stay untouched.",
+        resetDefaultsYes: "Yes, reset", cancel: "Cancel",
+        resetDefaultsDone: "Defaults restored",
         statPomos: "Pomodoros", statFocus: "Focus minutes", statTasks: "Tasks done",
         summary: "Summary", detail: "Detail", activity: "Activity", focusChart: "Focus",
         focusHours: "Hours focused", daysUsed: "Days used", streakDays: "Day streak",
@@ -1805,6 +1855,11 @@
         repeatOff: "Boucle désactivée", repeatAll: "Boucle : répéter le cycle", repeatOne: "Boucle : répéter cette phase",
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
         minutes: "Minutes", apply: "Appliquer", clockFont: "Police de l'horloge",
+        // Réinitialiser le minuteur à ses valeurs par défaut.
+        resetDefaults: "Réinitialiser les valeurs par défaut",
+        resetDefaultsAsk: "Revenir à 25 / 5 / 15 et aux autres réglages d'origine du minuteur ? Tes tâches et ton suivi ne changent pas.",
+        resetDefaultsYes: "Oui, réinitialiser", cancel: "Annuler",
+        resetDefaultsDone: "Valeurs par défaut rétablies",
         statPomos: "Pomodoros", statFocus: "Min de concentration", statTasks: "Tâches terminées",
         summary: "Résumé", detail: "Détail", activity: "Activité", focusChart: "Concentration",
         focusHours: "Heures de concentration", daysUsed: "Jours d'utilisation", streakDays: "Jours d'affilée",
@@ -1893,6 +1948,11 @@
         repeatOff: "Ripetizione disattivata", repeatAll: "Ripetizione: ripeti il ciclo", repeatOne: "Ripetizione: ripeti questa fase",
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
         minutes: "Minuti", apply: "Applica", clockFont: "Carattere dell'orologio",
+        // Ripristinare i valori predefiniti del timer.
+        resetDefaults: "Ripristina i valori predefiniti",
+        resetDefaultsAsk: "Tornare a 25 / 5 / 15 e alle altre impostazioni originali del timer? Attività e monitoraggio restano invariati.",
+        resetDefaultsYes: "Sì, ripristina", cancel: "Annulla",
+        resetDefaultsDone: "Valori predefiniti ripristinati",
         statPomos: "Pomodori", statFocus: "Min di concentrazione", statTasks: "Attività completate",
         summary: "Riepilogo", detail: "Dettaglio", activity: "Attività", focusChart: "Concentrazione",
         focusHours: "Ore di concentrazione", daysUsed: "Giorni di utilizzo", streakDays: "Giorni di fila",
@@ -1981,6 +2041,11 @@
         repeatOff: "Repetição desligada", repeatAll: "Repetição: repetir o ciclo", repeatOne: "Repetição: repetir esta fase",
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fonte do relógio",
+        // Repor os valores predefinidos do temporizador.
+        resetDefaults: "Repor valores predefinidos",
+        resetDefaultsAsk: "Voltar a 25 / 5 / 15 e às outras definições originais do temporizador? As tuas tarefas e o acompanhamento não mudam.",
+        resetDefaultsYes: "Sim, repor", cancel: "Cancelar",
+        resetDefaultsDone: "Valores predefinidos repostos",
         statPomos: "Pomodoros", statFocus: "Min de foco", statTasks: "Tarefas concluídas",
         summary: "Resumo", detail: "Detalhe", activity: "Atividade", focusChart: "Foco",
         focusHours: "Horas de foco", daysUsed: "Dias de uso", streakDays: "Dias seguidos",
@@ -2069,6 +2134,11 @@
         repeatOff: "Wiederholung aus", repeatAll: "Wiederholung: Zyklus wiederholen", repeatOne: "Wiederholung: diese Phase wiederholen",
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
         minutes: "Minuten", apply: "Anwenden", clockFont: "Uhrschrift",
+        // Den Timer auf seine Standardwerte zurücksetzen.
+        resetDefaults: "Auf Standardwerte zurücksetzen",
+        resetDefaultsAsk: "Zurück zu 25 / 5 / 15 und den anderen ursprünglichen Timer-Einstellungen? Deine Aufgaben und dein Verlauf bleiben unverändert.",
+        resetDefaultsYes: "Ja, zurücksetzen", cancel: "Abbrechen",
+        resetDefaultsDone: "Standardwerte wiederhergestellt",
         statPomos: "Pomodoros", statFocus: "Fokusminuten", statTasks: "Erledigte Aufgaben",
         summary: "Übersicht", detail: "Details", activity: "Aktivität", focusChart: "Fokus",
         focusHours: "Fokusstunden", daysUsed: "Nutzungstage", streakDays: "Tage in Folge",
@@ -3376,6 +3446,86 @@
           cerrarPanel();
         });
         sheetBody.appendChild(aplicar);
+
+        // Botón con icono para volver a los valores por defecto:
+        // 25 / 5 / 15, fuente Fredoka, sin bucle, sonido y vibración.
+        var restablecer = document.createElement("button");
+        restablecer.className = "reset-defaults";
+        restablecer.type = "button";
+        // El mismo icono de reiniciar del temporizador, en su círculo.
+        var iconoRestablecer = document.createElement("span");
+        iconoRestablecer.className = "icono";
+        iconoRestablecer.setAttribute("aria-hidden", "true");
+        iconoRestablecer.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>';
+        var textoRestablecer = document.createElement("span");
+        textoRestablecer.textContent = t("resetDefaults");
+        restablecer.appendChild(iconoRestablecer);
+        restablecer.appendChild(textoRestablecer);
+        sheetBody.appendChild(restablecer);
+
+        // Confirmación simple: primero se pregunta, luego se restablece.
+        var confirmacion = document.createElement("div");
+        confirmacion.className = "reset-confirm";
+        confirmacion.hidden = true;
+        var pregunta = document.createElement("p");
+        pregunta.textContent = t("resetDefaultsAsk");
+        confirmacion.appendChild(pregunta);
+        var botonesConfirmacion = document.createElement("div");
+        botonesConfirmacion.className = "botones";
+        var cancelarRestablecer = document.createElement("button");
+        cancelarRestablecer.className = "cancelar";
+        cancelarRestablecer.type = "button";
+        cancelarRestablecer.textContent = t("cancel");
+        var confirmarRestablecer = document.createElement("button");
+        confirmarRestablecer.className = "confirmar";
+        confirmarRestablecer.type = "button";
+        confirmarRestablecer.textContent = t("resetDefaultsYes");
+        botonesConfirmacion.appendChild(cancelarRestablecer);
+        botonesConfirmacion.appendChild(confirmarRestablecer);
+        confirmacion.appendChild(botonesConfirmacion);
+        sheetBody.appendChild(confirmacion);
+
+        // Al tocar el icono solo se pregunta; aún no cambia nada.
+        restablecer.addEventListener("click", function () {
+          restablecer.hidden = true;
+          confirmacion.hidden = false;
+          cancelarRestablecer.focus({ preventScroll: true });
+        });
+
+        // Cancelar vuelve al botón sin tocar ningún ajuste.
+        cancelarRestablecer.addEventListener("click", function () {
+          confirmacion.hidden = true;
+          restablecer.hidden = false;
+          restablecer.focus({ preventScroll: true });
+        });
+
+        // Confirmar deja el temporizador como al principio.
+        // Las tareas y el seguimiento no se tocan.
+        confirmarRestablecer.addEventListener("click", function () {
+          estado.duraciones = { pomodoro: 25, short: 5, long: 15 };
+          ["pomodoro", "short", "long"].forEach(function (modo) {
+            campos[modo].value = estado.duraciones[modo];
+          });
+          estado.fuenteReloj = "fredoka";
+          document.body.dataset.clockfont = "fredoka";
+          // La fuente elegida en el panel vuelve a ser Fredoka.
+          fuentes.querySelectorAll(".font-choice").forEach(function (b, i) {
+            b.classList.toggle("active", i === 0);
+          });
+          estado.bucle = 0;
+          repeatBtn.classList.remove("on", "one");
+          repeatBtn.setAttribute("aria-pressed", "false");
+          estado.sonido = true;
+          estado.vibrar = true;
+          // El reloj se para y vuelve al tiempo del modo en pantalla.
+          pausar();
+          cambiarModo(estado.modo);
+          guardarDatos(true);
+          confirmacion.hidden = true;
+          restablecer.hidden = false;
+          restablecer.focus({ preventScroll: true });
+          avisar(t("resetDefaultsDone"));
+        });
       }
 
       if (nombre === "idiomas") {
