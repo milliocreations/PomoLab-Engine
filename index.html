@@ -275,6 +275,7 @@
     body[data-mode="long"] .dropdown button:focus-visible,
     body[data-mode="long"] .sheet button:focus-visible,
     body[data-mode="long"] .sheet input:focus-visible,
+    body[data-mode="long"] .sheet textarea:focus-visible,
     body[data-mode="long"] .pomo-chat button:focus-visible { outline-color: var(--burdeos); }
     /* Cabecera: línea, eslogan y pestañas en rosado y crema. */
     body[data-mode="long"] header::after { border-bottom-color: rgba(248, 215, 208, .55); }
@@ -505,9 +506,9 @@
       transition: background-color .6s ease, color .6s ease;
       padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     }
-    button, input { font-family: inherit; }
+    button, input, textarea { font-family: inherit; }
     button { cursor: pointer; border: none; background: none; color: inherit; min-height: 40px; }
-    button:focus-visible, input:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
 
     /* Barra superior propia: solo el logo y un botón de menú. */
     /* La línea de puntos es como el corte de una ficha de laboratorio. */
@@ -942,6 +943,29 @@
       background: var(--panel-accent); color: var(--panel-accent-ink);
       font-size: 1.05rem; font-weight: 800; letter-spacing: 1px;
     }
+
+    /* Panel de reportar un fallo: etiqueta y caja de texto grande. */
+    /* Usa los colores del panel de cada modo, como los demás campos. */
+    .report-label { display: block; margin-top: 18px; font-weight: 800; font-size: 1.02rem; }
+    .report-text {
+      width: 100%; margin-top: 9px; padding: 13px 15px;
+      min-height: 132px; max-height: 40dvh; resize: vertical;
+      border: 2px solid var(--panel-line); border-radius: 16px;
+      background: var(--panel-field); color: var(--panel-field-ink);
+      font-size: 1rem; line-height: 1.5; outline: none;
+    }
+    .report-text::placeholder { color: var(--panel-muted); }
+    .report-text:focus { border-color: var(--panel-focus); }
+    /* El botón de enviar es un enlace de correo con aspecto de botón. */
+    .sheet a.cta {
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; text-decoration: none; padding: 10px 16px;
+    }
+    .sheet a.cta:hover { background: var(--panel-accent-hover); }
+    .sheet a.cta:focus-visible { outline: 3px solid var(--panel-focus); outline-offset: 2px; }
+    /* Apagado hasta que haya algo escrito. */
+    .sheet a.cta.disabled { opacity: .45; }
+    .sheet a.cta.disabled:hover { background: var(--panel-accent); }
 
     /* Opciones de idioma: pastillas grandes. */
     .choices { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -1440,6 +1464,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
           <span data-i18n="anchored">Enfoque anclado</span>
         </button>
+        <!-- Reportar un fallo: abre el correo con el mensaje ya escrito. -->
+        <button data-open="fallo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6 6 3.5M15.5 6 18 3.5"/><rect x="7" y="6" width="10" height="13" rx="5"/><path d="M12 6v13M7 11H3.5M7 15.5H4M17 11h3.5M17 15.5h3"/></svg>
+          <span data-i18n="reportBug">Reportar un fallo</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -1585,6 +1614,14 @@
         tracking: "Seguimiento", settings: "Ajustes", signin: "Entrar", signinFull: "Iniciar sesión",
         customize: "Personalizar temporizador", languages: "Idiomas",
         anchored: "Enfoque anclado", pomodoro: "Pomodoro", short: "Corto", long: "Largo",
+        // Reportar un fallo por correo.
+        reportBug: "Reportar un fallo",
+        reportLead: "Cuéntanos qué ha pasado. Al pulsar enviar se abrirá tu correo con el mensaje listo para enviar.",
+        reportLabel: "¿Qué ha pasado?",
+        reportPlaceholder: "Describe el fallo: qué hacías y qué ocurrió…",
+        reportSend: "Enviar por correo",
+        reportSubject: "PomoLab Engine · Reporte de fallo",
+        reportMode: "Modo", reportLanguage: "Idioma",
         slogan: "Enfócate. Descansa. Repite.",
         tasks: "Tareas", emptyTasks: "Añade tu primera tarea.", addTask: "Añadir tarea…",
         focusTime: "¡A enfocarse!", breakTime: "A descansar.",
@@ -1666,6 +1703,14 @@
         tracking: "Tracking", settings: "Setting", signin: "Sign In", signinFull: "Sign In",
         customize: "Customize timer", languages: "Languages",
         anchored: "Anchored focus", pomodoro: "Pomodoro", short: "Short", long: "Long",
+        // Report a bug by email.
+        reportBug: "Report a bug",
+        reportLead: "Tell us what happened. When you tap send, your email app will open with the message ready to send.",
+        reportLabel: "What happened?",
+        reportPlaceholder: "Describe the bug: what you were doing and what happened…",
+        reportSend: "Send by email",
+        reportSubject: "PomoLab Engine · Bug report",
+        reportMode: "Mode", reportLanguage: "Language",
         slogan: "Focus. Rest. Repeat.",
         tasks: "Tasks", emptyTasks: "Add your first task.", addTask: "Add task…",
         focusTime: "Time to focus!", breakTime: "Time for a break.",
@@ -1746,6 +1791,14 @@
         tracking: "Suivi", settings: "Réglages", signin: "Se connecter", signinFull: "Se connecter",
         customize: "Personnaliser le minuteur", languages: "Langues",
         anchored: "Concentration ancrée", pomodoro: "Pomodoro", short: "Court", long: "Long",
+        // Signaler un bug par e-mail.
+        reportBug: "Signaler un bug",
+        reportLead: "Dis-nous ce qui s'est passé. En appuyant sur envoyer, ta messagerie s'ouvrira avec le message prêt à partir.",
+        reportLabel: "Que s'est-il passé ?",
+        reportPlaceholder: "Décris le bug : ce que tu faisais et ce qui s'est passé…",
+        reportSend: "Envoyer par e-mail",
+        reportSubject: "PomoLab Engine · Signalement de bug",
+        reportMode: "Mode", reportLanguage: "Langue",
         slogan: "Concentre-toi. Repose-toi. Répète.",
         tasks: "Tâches", emptyTasks: "Ajoute ta première tâche.", addTask: "Ajouter une tâche…",
         focusTime: "À toi de te concentrer !", breakTime: "Pause.",
@@ -1826,6 +1879,14 @@
         tracking: "Monitoraggio", settings: "Impostazioni", signin: "Accedi", signinFull: "Accedi",
         customize: "Personalizza il timer", languages: "Lingue",
         anchored: "Concentrazione ancorata", pomodoro: "Pomodoro", short: "Breve", long: "Lunga",
+        // Segnalare un problema via e-mail.
+        reportBug: "Segnala un problema",
+        reportLead: "Raccontaci cosa è successo. Toccando invia si aprirà la tua app di posta con il messaggio pronto da inviare.",
+        reportLabel: "Cosa è successo?",
+        reportPlaceholder: "Descrivi il problema: cosa stavi facendo e cosa è accaduto…",
+        reportSend: "Invia via e-mail",
+        reportSubject: "PomoLab Engine · Segnalazione di un problema",
+        reportMode: "Modalità", reportLanguage: "Lingua",
         slogan: "Concentrati. Riposa. Ripeti.",
         tasks: "Attività", emptyTasks: "Aggiungi la tua prima attività.", addTask: "Aggiungi attività…",
         focusTime: "È ora di concentrarsi!", breakTime: "È ora di riposare.",
@@ -1906,6 +1967,14 @@
         tracking: "Acompanhamento", settings: "Definições", signin: "Entrar", signinFull: "Iniciar sessão",
         customize: "Personalizar temporizador", languages: "Idiomas",
         anchored: "Foco ancorado", pomodoro: "Pomodoro", short: "Curto", long: "Longo",
+        // Reportar um erro por e-mail.
+        reportBug: "Reportar um erro",
+        reportLead: "Conta-nos o que aconteceu. Ao tocar em enviar, o teu e-mail abrirá com a mensagem pronta a enviar.",
+        reportLabel: "O que aconteceu?",
+        reportPlaceholder: "Descreve o erro: o que estavas a fazer e o que aconteceu…",
+        reportSend: "Enviar por e-mail",
+        reportSubject: "PomoLab Engine · Relatório de erro",
+        reportMode: "Modo", reportLanguage: "Idioma",
         slogan: "Concentra-te. Descansa. Repete.",
         tasks: "Tarefas", emptyTasks: "Adiciona a tua primeira tarefa.", addTask: "Adicionar tarefa…",
         focusTime: "Hora de te concentrares!", breakTime: "Hora de descansar.",
@@ -1986,6 +2055,14 @@
         tracking: "Verlauf", settings: "Einstellungen", signin: "Anmelden", signinFull: "Anmelden",
         customize: "Timer anpassen", languages: "Sprachen",
         anchored: "Verankerter Fokus", pomodoro: "Pomodoro", short: "Kurz", long: "Lang",
+        // Einen Fehler per E-Mail melden.
+        reportBug: "Fehler melden",
+        reportLead: "Erzähl uns, was passiert ist. Beim Senden öffnet sich deine Mail-App mit der fertigen Nachricht.",
+        reportLabel: "Was ist passiert?",
+        reportPlaceholder: "Beschreibe den Fehler: was du getan hast und was passiert ist…",
+        reportSend: "Per E-Mail senden",
+        reportSubject: "PomoLab Engine · Fehlermeldung",
+        reportMode: "Modus", reportLanguage: "Sprache",
         slogan: "Fokussieren. Ausruhen. Wiederholen.",
         tasks: "Aufgaben", emptyTasks: "Füge deine erste Aufgabe hinzu.", addTask: "Aufgabe hinzufügen…",
         focusTime: "Zeit, dich zu fokussieren!", breakTime: "Zeit für eine Pause.",
@@ -2877,6 +2954,8 @@
     var sheetBody = document.getElementById("sheetBody");
     // Qué panel está abierto: el de cuenta se repinta al cambiar la sesión.
     var panelActual = null;
+    // Texto del reporte sin enviar: vive solo en esta visita.
+    var borradorFallo = "";
 
     // Cierra el panel abierto.
     function cerrarPanel() { panelActual = null; overlay.classList.remove("open"); }
@@ -3343,6 +3422,75 @@
         var fin = document.createElement("p");
         fin.textContent = t("anchorEnd");
         sheetBody.appendChild(fin);
+      }
+
+      // Panel para reportar un fallo por correo, sin cuentas ni servicios.
+      if (nombre === "fallo") {
+        sheetTitle.textContent = t("reportBug");
+
+        // Explicación corta: el correo se abre listo, lo envía la persona.
+        var explicacion = document.createElement("p");
+        explicacion.className = "lead";
+        explicacion.textContent = t("reportLead");
+        sheetBody.appendChild(explicacion);
+
+        // Etiqueta y caja grande para describir el fallo.
+        var etiquetaFallo = document.createElement("label");
+        etiquetaFallo.className = "report-label";
+        etiquetaFallo.htmlFor = "reportText";
+        etiquetaFallo.textContent = t("reportLabel");
+        sheetBody.appendChild(etiquetaFallo);
+
+        var cajaFallo = document.createElement("textarea");
+        cajaFallo.id = "reportText";
+        cajaFallo.className = "report-text";
+        cajaFallo.rows = 5;
+        cajaFallo.maxLength = 1500;
+        cajaFallo.placeholder = t("reportPlaceholder");
+        // Si cerró el panel sin enviar, su texto sigue aquí.
+        cajaFallo.value = borradorFallo;
+        sheetBody.appendChild(cajaFallo);
+
+        // Botón-enlace: abre el correo de la persona con todo escrito.
+        var enviarFallo = document.createElement("a");
+        enviarFallo.className = "cta report-send";
+        enviarFallo.textContent = t("reportSend");
+        sheetBody.appendChild(enviarFallo);
+
+        // Nombres de los seis idiomas, para que el correo se entienda.
+        var nombresIdioma = { es: "Español", en: "English", fr: "Français",
+                              it: "Italiano", pt: "Português", de: "Deutsch" };
+
+        // Prepara el enlace de correo con el texto, el modo y el idioma.
+        // Sin datos personales: ni cuenta, ni tareas, ni historial.
+        function prepararCorreo() {
+          borradorFallo = cajaFallo.value;
+          var descripcion = cajaFallo.value.trim();
+          var cuerpo = descripcion + "\n\n—\n"
+            + t("reportMode") + ": " + t(estado.modo) + "\n"
+            + t("reportLanguage") + ": " + nombresIdioma[estado.idioma]
+            + " (" + estado.idioma + ")";
+          enviarFallo.href = "mailto:milliocreationspe@gmail.com"
+            + "?subject=" + encodeURIComponent(t("reportSubject"))
+            + "&body=" + encodeURIComponent(cuerpo);
+          // Sin descripción no se envía: el botón se ve apagado.
+          var listo = descripcion.length > 0;
+          enviarFallo.classList.toggle("disabled", !listo);
+          enviarFallo.setAttribute("aria-disabled", listo ? "false" : "true");
+        }
+        cajaFallo.addEventListener("input", prepararCorreo);
+        prepararCorreo();
+
+        // Si aún no escribió nada, el toque lleva a la caja de texto.
+        enviarFallo.addEventListener("click", function (e) {
+          if (!cajaFallo.value.trim()) { e.preventDefault(); cajaFallo.focus(); }
+        });
+
+        // Con ratón se puede escribir directo; en móvil no se abre
+        // el teclado solo, para que primero se lea el panel entero.
+        if (window.matchMedia("(pointer: fine)").matches) {
+          setTimeout(function () { cajaFallo.focus(); }, 60);
+        }
       }
 
       overlay.classList.add("open");
