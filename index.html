@@ -92,6 +92,9 @@
       --chat-border: rgba(130, 20, 14, .22);
       /* Tomate de fondo de Pomi en Pomodoro: burdeos, destaca sobre el coral. */
       --pomi-fondo: var(--burdeos);
+      /* Borde suave crema y sombra marcada: separan el tomate del coral. */
+      --pomi-borde: rgba(254, 236, 229, .42);
+      --pomi-sombra: rgba(60, 6, 4, .44);
     }
 
     /* Un solo aspecto: siempre el coral de Emilio; solo el modo tiñe el fondo. */
@@ -128,6 +131,9 @@
       --chat-border: rgba(67, 92, 34, .32);
       /* Tomate de Pomi en descanso corto: verde oscuro sobre el verde del fondo. */
       --pomi-fondo: #3c5313;
+      /* Borde suave claro y sombra marcada: separan el tomate del verde. */
+      --pomi-borde: rgba(242, 249, 230, .48);
+      --pomi-sombra: rgba(24, 36, 6, .48);
     }
     /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
     body[data-mode="long"] {
@@ -161,6 +167,9 @@
       --chat-border: rgba(130, 20, 14, .24);
       /* Tomate de Pomi en descanso largo: crema, para verse sobre el burdeos. */
       --pomi-fondo: var(--crema);
+      /* Borde suave rosa y sombra marcada: separan el tomate del burdeos. */
+      --pomi-borde: rgba(255, 184, 180, .68);
+      --pomi-sombra: rgba(0, 0, 0, .50);
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
@@ -809,25 +818,30 @@
       border-radius: 36px; background: transparent;
       transition: transform .18s ease;
     }
-    /* Forma sencilla de tomate: redondeada, más ancha que alta, con sombra suave. */
+    /* Forma sencilla de tomate: redondeada, más ancha que alta. */
     /* Su color cambia con la pantalla: burdeos, verde oscuro o crema. */
+    /* Sombra reforzada y borde suave: el tomate no se pierde en el fondo. */
     .pomo-btn::before {
       content: ""; position: absolute; z-index: 0;
       inset: -13px -5px -6px;
       background: var(--pomi-fondo);
       border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
-      box-shadow: 0 12px 24px rgba(0,0,0,.30),
-        inset 0 -10px 16px rgba(0,0,0,.18),
-        inset 0 7px 12px rgba(255,255,255,.16);
-      transition: background-color .6s ease;
+      box-shadow: 0 16px 30px var(--pomi-sombra),
+        0 5px 12px rgba(0,0,0,.30),
+        0 0 0 2px var(--pomi-borde),
+        inset 0 -13px 19px rgba(0,0,0,.24),
+        inset 0 5px 8px rgba(255,255,255,.10);
+      transition: background-color .6s ease, box-shadow .6s ease;
     }
-    /* Luz suave en el centro y brillo arriba: se le ven los ojos y parece tomate. */
+    /* Una sola luz, pequeña y sutil, arriba a la izquierda del tomate. */
+    /* Lejos de la carita, para que no la lave ni le quite contraste. */
+    /* Abajo a la derecha va solo una sombra suave, que da volumen. */
     .pomo-btn::after {
       content: ""; position: absolute; z-index: 1;
       inset: -13px -5px -6px;
       background:
-        radial-gradient(ellipse 34% 22% at 30% 20%, rgba(254,236,229,.28), rgba(254,236,229,0) 70%),
-        radial-gradient(ellipse 74% 60% at 50% 70%, rgba(254,236,229,.36), rgba(254,236,229,0) 68%);
+        radial-gradient(ellipse 25% 14% at 24% 15%, rgba(254,236,229,.24), rgba(254,236,229,0) 72%),
+        radial-gradient(ellipse 46% 34% at 82% 92%, rgba(0,0,0,.14), rgba(0,0,0,0) 70%);
       border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
       pointer-events: none;
     }
@@ -838,7 +852,7 @@
     .pomo-btn img {
       position: relative; z-index: 2;
       width: 100%; height: auto; display: block;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
+      filter: drop-shadow(0 5px 7px rgba(0,0,0,.36));
       transform-origin: 50% 88%;
       animation: pomi-respirar 5s ease-in-out infinite;
     }
