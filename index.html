@@ -679,11 +679,11 @@
       width: min(190px, 52vw); height: 4px; margin-top: 22px;
       border-radius: 99px; background: rgba(254,236,229,.28); overflow: hidden;
     }
-    /* El relleno avanza durante los 7,5 segundos de carga. */
+    /* El relleno avanza durante los 5 segundos de carga. */
     .splash-barra-relleno {
       height: 100%; width: 100%; border-radius: 99px; background: var(--verde);
       transform: scaleX(0); transform-origin: left center;
-      animation: splash-cargar 7.5s linear forwards;
+      animation: splash-cargar 5s linear forwards;
     }
     /* La barra se llena de izquierda a derecha. */
     @keyframes splash-cargar {
@@ -706,7 +706,7 @@
 </head>
 <body data-mode="pomodoro" data-clockfont="fredoka" class="splash-activa">
 
-  <!-- Pantalla de carga: logo y slogan durante 7,5 segundos. -->
+  <!-- Pantalla de carga: logo y slogan durante 5 segundos. -->
   <!-- Tocar o hacer clic entra directo al temporizador. -->
   <div class="splash" id="splash" role="button" tabindex="0"
        aria-label="PomoLab Engine. Toca para entrar.">
@@ -1910,7 +1910,7 @@
       pintarTareas(); pintarActual();
     }
 
-    // Pantalla de carga inicial: 7,5 segundos y entra sola.
+    // Pantalla de carga inicial: 5 segundos y entra sola.
     var splash = document.getElementById("splash");
     var splashTimer = null;
     var splashFuera = false;
@@ -1935,8 +1935,8 @@
         cerrarSplash();
       }
     });
-    // Si nadie toca, entra sola a los 7,5 segundos.
-    splashTimer = setTimeout(cerrarSplash, 7500);
+    // Si nadie toca, entra sola a los 5 segundos.
+    splashTimer = setTimeout(cerrarSplash, 5000);
 
     // Arranque: se recupera lo guardado y se deja todo listo.
     cargarDatos();
