@@ -252,6 +252,9 @@
     /* Base de la página: sin márgenes y con el color de fondo. */
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    /* Jalar hacia abajo estando arriba del todo recarga la página, */
+    /* como en cualquier web: es el gesto nativo del navegador. */
+    html { overscroll-behavior-y: auto; }
     body { overflow-x: clip; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -790,8 +793,11 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* En escritorio no hay scroll: todo cabe en pantalla. */
-    @media (min-width: 901px) {
+    /* En escritorio con ratón no hay scroll: todo cabe en pantalla. */
+    /* En tablet táctil no se bloquea la página: si se bloqueara, */
+    /* jalar hacia abajo no recargaría nunca. Ahí la página se */
+    /* mueve normal y el gesto de recargar funciona arriba del todo. */
+    @media (min-width: 901px) and (pointer: fine) {
       body { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
       main { flex: 1; min-height: 0; }
       .tasks { max-height: 100%; display: flex; flex-direction: column; }
