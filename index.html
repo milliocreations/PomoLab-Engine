@@ -50,6 +50,9 @@
     /* Paleta de Emilio. */
     :root {
       --burdeos: #82140e;
+      /* Burdeos un tono más clarito: para cabeceras y acentos. */
+      /* Así el icono y el logo no compiten contra un fondo tan oscuro. */
+      --burdeos-claro: #a61a12;
       --coral: #cb564f;
       --rosa: #ffb8b4;
       --crema: #feece5;
@@ -71,9 +74,9 @@
       --panel-line: rgba(130, 20, 14, .20);
       --panel-hover: rgba(203, 86, 79, .14);
       --panel-icon: rgba(203, 86, 79, .16);
-      --panel-accent: var(--burdeos);
+      --panel-accent: var(--burdeos-claro);
       --panel-accent-ink: var(--crema);
-      --panel-accent-hover: #6d100b;
+      --panel-accent-hover: #8f160f;
       --panel-field: #fff8f4;
       --panel-field-ink: var(--burdeos);
       --panel-focus: var(--coral);
@@ -105,10 +108,11 @@
       --task-selected: var(--verde);
       --task-del-hover: rgba(203, 86, 79, .18);
       /* Chat de Pomi en Pomodoro: crema, burdeos y coral. */
+      /* Cabecera y tus mensajes en burdeos clarito, texto crema. */
       --chat-bg: var(--crema); --chat-ink: var(--burdeos);
-      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-head-bg: var(--burdeos-claro); --chat-head-ink: var(--crema);
       --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
-      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
+      --chat-user-bg: var(--burdeos-claro); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .22);
       /* Tomate de fondo de Pomi en Pomodoro: coral, el fondo de la página. */
       /* No el burdeos de las orejitas: así las orejitas se notan encima. */
@@ -204,13 +208,15 @@
       --task-selected: var(--rosa);
       --task-del-hover: rgba(130, 20, 14, .12);
       /* Chat de Pomi en descanso largo: crema y burdeos, sin rosa pastel. */
+      /* Cabecera en burdeos clarito: el icono se nota mejor encima. */
       --chat-bg: var(--crema); --chat-ink: var(--burdeos);
-      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-head-bg: var(--burdeos-claro); --chat-head-ink: var(--crema);
       --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
-      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
+      --chat-user-bg: var(--burdeos-claro); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .24);
-      /* Menú y paneles en descanso largo: burdeos, crema y rosa. */
-      --panel: var(--burdeos);
+      /* Menú y paneles en descanso largo: burdeos clarito, crema y rosa. */
+      /* El fondo de la página sigue burdeos oscuro, a juego con el logo. */
+      --panel: var(--burdeos-claro);
       --panel-ink: var(--crema);
       --panel-muted: rgba(255, 184, 180, .88);
       --panel-soft: rgba(254, 236, 229, .12);
@@ -475,7 +481,7 @@
     .icon-btn.on { color: var(--burdeos); background: var(--verde); }
     .icon-btn .badge {
       position: absolute; top: -3px; right: -3px;
-      background: var(--burdeos); color: var(--crema);
+      background: var(--burdeos-claro); color: var(--crema);
       font-size: .68rem; font-weight: 800; line-height: 1;
       padding: 3px 6px; border-radius: 99px; display: none;
     }
@@ -946,18 +952,17 @@
     /* Cabecera del chat con el color del modo y Pomi en pequeño. */
     .pomo-chat-head {
       flex: none; display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px 10px 16px;
+      padding: 8px 12px 8px 16px;
       background: var(--chat-head-bg); color: var(--chat-head-ink);
       transition: background-color .6s ease, color .6s ease;
     }
-    /* Pomi en pequeño sobre crema: se ve en los tres modos. */
+    /* Pomi en pequeño tal cual, sin fondo ni placa detrás, en los tres modos. */
     .pomo-chat-head img {
-      width: 52px; height: auto; display: block; flex: none;
-      padding: 5px 7px; border-radius: 999px; background: var(--crema);
+      width: 66px; height: auto; display: block; flex: none;
+      background: transparent;
     }
     .pomo-chat-titulo { flex: 1; min-width: 0; }
-    .pomo-chat-titulo h2 { margin: 0; font-size: 1.15rem; line-height: 1.15; }
-    .pomo-chat-titulo p { margin: 1px 0 0; font-size: .82rem; font-weight: 600; opacity: .85; }
+    .pomo-chat-titulo h2 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
     /* Cerrar el chat, en su esquina. */
     .pomo-cerrar {
       width: 38px; height: 38px; min-height: 38px; border-radius: 50%; flex: none;
@@ -1207,7 +1212,6 @@
         <img id="pomoChatImg" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K" alt="" />
         <div class="pomo-chat-titulo">
           <h2>Pomi</h2>
-          <p>PomoLab Engine</p>
         </div>
         <button class="pomo-cerrar" id="pomoCerrar" type="button" aria-label="Cerrar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
