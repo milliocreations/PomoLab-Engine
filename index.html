@@ -2830,7 +2830,7 @@
     var MIME_CARPETA = "application/vnd.google-apps.folder";
     // Archivo propio de PomoLab en Drive, distinto del de Millio Library.
     var ARCHIVO_DRIVE = "pomolab-engine.json";
-    // Aquí se recuerda qué cuenta entró, para reconectar sola. Nunca el token.
+    // Aquí se recuerda qué cuenta entró, para reconectar con un toque. Nunca el token.
     var CLAVE_CUENTA = "pomolab-engine-cuenta";
 
     var clienteToken = null;    // Cliente de Google que pide el token.
@@ -2842,7 +2842,6 @@
     var driveListo = false;     // True tras leer y fusionar la copia de Drive.
     var driveCargando = false;  // True mientras se lee la copia de Drive.
     var correoCargado = "";     // Cuenta cuya copia ya se fusionó.
-    var intentoSilencioso = false; // Reconexión o renovación sin tocar nada.
     var guardadoPendiente = false; // Hay cambios sin subir a Drive.
     var guardandoDrive = false;    // Ya hay una subida en marcha.
     var temporizadorGuardado = null;
@@ -3026,6 +3025,9 @@
         promesaGoogle = null;
         googleListo = ok;
         googleFallo = !ok;
+        // Cliente listo desde ya: al tocar el botón, la ventana de
+        // Google se abre en ese mismo toque y el navegador no la bloquea.
+        if (ok) asegurarClienteToken();
         pintarPanelSiAbierto();
         return ok;
       });
@@ -3045,61 +3047,65 @@
       return true;
     }
 
-    // Pide el token a Google. prompt vacío: solo pregunta si hace falta.
-    function pedirToken(silencioso) {
-      intentoSilencioso = !!silencioso;
+    // Pide el token a Google. Solo se llama desde un toque del usuario:
+    // sin toque, el navegador bloquea la ventana y puede quedar en blanco.
+    // prompt vacío: solo pregunta si hace falta.
+    function pedirToken() {
       var peticion = { prompt: "" };
       var cuenta = cuentaVisible();
       if (cuenta && cuenta.email) peticion.hint = cuenta.email;
       try {
         clienteToken.requestAccessToken(peticion);
       } catch (e) {
-        intentoSilencioso = false;
         estadoSync = cuentaRecordada || usuarioGoogle ? "reconecta" : "sin-sesion";
         pintarPanelSiAbierto();
-        if (!silencioso) avisar(t("signinBlocked"));
+        avisar(t("signinBlocked"));
       }
     }
 
     // Toque en el botón de Google: entrar o reconectar.
-    async function entrarConGoogle() {
+    // La ventana se abre en este mismo toque, sin esperas antes:
+    // si se espera a cargar Google, el navegador ya no lo cuenta
+    // como toque y bloquea la ventana.
+    function entrarConGoogle() {
       if (!asegurarClienteToken()) {
-        pintarPanelSiAbierto();
-        var ok = await cargarGoogle();
-        if (!ok || !asegurarClienteToken()) { avisar(t("googleFail")); return; }
+        // Google aún no cargó: se carga y se pide tocar otra vez.
+        avisar(t("googleLoading"));
+        cargarGoogle().then(function (ok) {
+          if (!ok) avisar(t("googleFail"));
+          pintarPanelSiAbierto();
+        });
+        return;
       }
       estadoSync = "conectando";
       pintarPanelSiAbierto();
-      pedirToken(false);
+      pedirToken();
     }
 
-    // Google no dio token: cancelado, bloqueado o reconexión no silenciosa.
+    // Google no dio token: cancelado o ventana bloqueada.
     function alFallarToken(err) {
-      if (intentoSilencioso) {
-        // La reconexión automática pide un toque: queda el botón.
-        intentoSilencioso = false;
-        estadoSync = "reconecta";
-        pintarCuenta();
-        pintarPanelSiAbierto();
-        return;
-      }
       estadoSync = usuarioGoogle || cuentaRecordada ? "reconecta" : "sin-sesion";
+      pintarCuenta();
       pintarPanelSiAbierto();
       avisar(t(err && err.type === "popup_closed" ? "signinCancelled" : "signinBlocked"));
     }
 
-    // Renueva el token solo, un poco antes de que caduque (dura ~1 hora).
+    // El token dura ~1 hora. Al caducar no se abre ninguna ventana
+    // sola: queda el botón «Continuar como…» para reconectar con un toque.
     function programarRenovacion(segundos) {
       clearTimeout(renovacionTimer);
       var ms = Math.max(60, (segundos || 3600) - 120) * 1000;
       renovacionTimer = setTimeout(function () {
-        if (usuarioGoogle && asegurarClienteToken()) pedirToken(true);
+        if (!usuarioGoogle) return;
+        tokenGoogle = null;
+        estadoSync = "reconecta";
+        pintarCuenta();
+        pintarPanelSiAbierto();
       }, ms);
     }
 
     // Llega el token: se pide nombre, correo y foto, y se carga Drive.
     async function alRecibirToken(resp) {
-      intentoSilencioso = false;
       if (!resp || !resp.access_token) {
         estadoSync = usuarioGoogle || cuentaRecordada ? "reconecta" : "sin-sesion";
         pintarPanelSiAbierto();
@@ -3135,6 +3141,8 @@
       if (driveListo && usuarioGoogle.email && correoCargado === usuarioGoogle.email) {
         estadoSync = "sincronizado";
         pintarPanelSiAbierto();
+        // Lo que quedó sin subir mientras no había token, sube ahora.
+        if (guardadoPendiente) programarGuardadoDrive();
         return;
       }
       estadoSync = "conectando";
@@ -3164,35 +3172,18 @@
       avisar(t("signedOut"));
     }
 
-    // Llamada a Drive con el token. Si caducó (401), renueva y reintenta.
-    async function driveFetch(url, opciones, reintentado) {
+    // Llamada a Drive con el token. Si caducó (401), no se abre ninguna
+    // ventana sola: queda el botón para reconectar con un toque.
+    async function driveFetch(url, opciones) {
       opciones = opciones || {};
       opciones.headers = Object.assign({}, opciones.headers || {},
         { Authorization: "Bearer " + tokenGoogle });
       var r = await fetch(url, opciones);
-      if (r.status === 401 && !reintentado && asegurarClienteToken()) {
-        var renovado = await new Promise(function (resolve) {
-          var callbackAntes = clienteToken.callback;
-          var errorAntes = clienteToken.error_callback;
-          clienteToken.callback = function (resp) {
-            clienteToken.callback = callbackAntes;
-            clienteToken.error_callback = errorAntes;
-            if (resp && resp.access_token) {
-              tokenGoogle = resp.access_token;
-              programarRenovacion(resp.expires_in);
-              resolve(true);
-            } else resolve(false);
-          };
-          clienteToken.error_callback = function () {
-            clienteToken.callback = callbackAntes;
-            clienteToken.error_callback = errorAntes;
-            resolve(false);
-          };
-          var peticion = { prompt: "" };
-          if (usuarioGoogle && usuarioGoogle.email) peticion.hint = usuarioGoogle.email;
-          try { clienteToken.requestAccessToken(peticion); } catch (e) { resolve(false); }
-        });
-        if (renovado) return driveFetch(url, opciones, true);
+      if (r.status === 401) {
+        tokenGoogle = null;
+        estadoSync = usuarioGoogle || cuentaRecordada ? "reconecta" : "sin-sesion";
+        pintarCuenta();
+        pintarPanelSiAbierto();
       }
       return r;
     }
@@ -3424,12 +3415,14 @@
         pintarPanelSiAbierto();
         avisar(t("signedIn"));
       } catch (e) {
-        estadoSync = "error";
+        // Si el token caducó, se pide reconectar; si no, es un error.
+        estadoSync = tokenGoogle ? "error" : "reconecta";
         pintarPanelSiAbierto();
-        avisar(t("syncError"));
+        if (tokenGoogle) avisar(t("syncError"));
         // Reintento solo a los 15 segundos, sin tocar la copia de Drive.
+        // Sin token no se reintenta: espera tu toque para reconectar.
         setTimeout(function () {
-          if (usuarioGoogle && usuarioGoogle.email === correo && !driveListo) {
+          if (tokenGoogle && usuarioGoogle && usuarioGoogle.email === correo && !driveListo) {
             estadoSync = "conectando";
             pintarPanelSiAbierto();
             cargarDeDrive();
@@ -3463,7 +3456,16 @@
     // Sube el paquete a Drive: actualiza el JSON o lo crea la primera vez.
     // Hasta leer y fusionar la copia de esta cuenta no se guarda nada.
     async function guardarEnDrive(forzar) {
-      if (!tokenGoogle || (!driveListo && !driveCargando)) return false;
+      if (!tokenGoogle) {
+        // Sin token no se sube ni se reintenta solo: espera tu toque.
+        if (usuarioGoogle) {
+          guardadoPendiente = true;
+          estadoSync = "reconecta";
+          pintarPanelSiAbierto();
+        }
+        return false;
+      }
+      if (!driveListo && !driveCargando) return false;
       if (guardandoDrive) { guardadoPendiente = true; return false; }
       var datos = datosParaGuardar();
       var huella = huellaDe(datos);
@@ -3500,14 +3502,16 @@
         pintarPanelSiAbierto();
         return true;
       } catch (e) {
-        estadoSync = "error";
+        // Si el token caducó, se pide reconectar; si no, es un error.
+        estadoSync = tokenGoogle ? "error" : "reconecta";
         guardadoPendiente = true;
         pintarPanelSiAbierto();
         return false;
       } finally {
         guardandoDrive = false;
         // Cambios durante la subida, o reintento tranquilo si falló.
-        if (guardadoPendiente && driveListo) {
+        // Sin token no se reintenta: espera tu toque para reconectar.
+        if (guardadoPendiente && driveListo && tokenGoogle) {
           programarGuardadoDrive(estadoSync === "error" ? 15000 : 1500);
         }
       }
@@ -3523,26 +3527,18 @@
       temporizadorGuardado = setTimeout(function () { guardarEnDrive(false); }, espera || 1500);
     }
 
-    // Arranque de la cuenta: si ya entraste en este navegador, reconecta sola.
+    // Arranque de la cuenta: si ya entraste en este navegador, tu cuenta
+    // se recuerda y queda el botón «Continuar como…» en el menú.
+    // No se pide el token al abrir: sin un toque, el navegador bloquea
+    // la ventana de Google y puede abrirse una página en blanco.
     function iniciarCuenta() {
       try { cuentaRecordada = JSON.parse(localStorage.getItem(CLAVE_CUENTA) || "null"); }
       catch (e) { cuentaRecordada = null; }
       if (cuentaRecordada && !cuentaRecordada.email) cuentaRecordada = null;
+      estadoSync = cuentaRecordada ? "reconecta" : "sin-sesion";
       pintarCuenta();
+      // Google se precarga para que, al tocar, la ventana se abra al instante.
       cargarGoogle();
-      if (cuentaRecordada) {
-        estadoSync = "conectando";
-        pintarCuenta();
-        cargarGoogle().then(function (ok) {
-          if (tokenGoogle) return;
-          if (!ok || !asegurarClienteToken()) {
-            estadoSync = "reconecta";
-            pintarPanelSiAbierto();
-            return;
-          }
-          pedirToken(true);
-        });
-      }
       // Si vuelve la conexión y Google no había cargado, se reintenta.
       window.addEventListener("online", function () { if (googleFallo) cargarGoogle(); });
       // Al cerrar la pestaña, último intento de guardar en Drive.
@@ -3591,7 +3587,7 @@
     pintarReloj();
     pintarCiclo();
     pintarActual();
-    // Cuenta de Google: reconexión silenciosa si ya habías entrado.
+    // Cuenta de Google: si ya habías entrado, queda para reconectar con un toque.
     iniciarCuenta();
   </script>
 </body>
