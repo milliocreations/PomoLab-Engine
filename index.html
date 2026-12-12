@@ -183,9 +183,10 @@
       --pomi-borde: var(--crema);
       --pomi-sombra: rgba(24, 36, 6, .22);
     }
-    /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
+    /* Descanso largo: fondo burdeos clarito #A61A12, el de la cabecera de Pomi. */
+    /* El logo burdeos de Emilio va tal cual encima; tareas en crema. */
     body[data-mode="long"] {
-      --bg: var(--burdeos); --card: rgba(254,236,229,.12);
+      --bg: var(--burdeos-claro); --card: rgba(254,236,229,.12);
       --task-panel: rgba(254, 236, 229, .13);
       --task-ink: var(--crema);
       --task-muted: var(--rosa);
@@ -215,7 +216,7 @@
       --chat-user-bg: var(--burdeos-claro); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .24);
       /* Menú y paneles en descanso largo: burdeos clarito, crema y rosa. */
-      /* El fondo de la página sigue burdeos oscuro, a juego con el logo. */
+      /* Mismo burdeos clarito que la página: el borde rosa y la sombra lo separan. */
       --panel: var(--burdeos-claro);
       --panel-ink: var(--crema);
       --panel-muted: rgba(255, 184, 180, .88);
@@ -237,9 +238,10 @@
       --panel-bar-today: var(--verde);
       --panel-avatar-ink: var(--burdeos);
       --menu-btn-shadow: rgba(0, 0, 0, .38);
-      /* Tomate de Pomi en descanso largo: burdeos, el fondo de la página. */
-      --pomi-fondo: var(--burdeos);
-      /* Borde fino crema: separa el tomate burdeos del fondo burdeos. */
+      /* Tomate de Pomi en descanso largo: burdeos clarito, el fondo de la página. */
+      /* Vale para la esquina y para la cabecera del chat: todo unificado. */
+      --pomi-fondo: var(--burdeos-claro);
+      /* Borde fino crema: separa el tomate del fondo, del mismo color. */
       --pomi-borde: var(--crema);
       --pomi-sombra: rgba(0, 0, 0, .26);
     }
@@ -958,7 +960,7 @@
     }
     /* Pomi en pequeño sobre el mismo tomate que el asistente de la esquina: */
     /* forma plana con el color de fondo de página de cada modo */
-    /* (coral en Pomodoro, verde #78A626 en corto, burdeos en largo) */
+    /* (coral en Pomodoro, verde #78A626 en corto, burdeos clarito en largo) */
     /* y borde fino crema, con su icono tal cual encima. */
     .pomo-chat-avatar {
       position: relative; isolation: isolate;
