@@ -485,11 +485,117 @@
     /* Título pequeño encima de las fuentes. */
     .sheet .group-label { margin: 22px 0 0; font-weight: 800; font-size: 1.02rem; }
 
-    /* Cifras del seguimiento. */
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; text-align: center; }
-    .stats .box { background: rgba(130,20,14,.07); border-radius: 18px; padding: 16px 6px; }
-    .stats .big { font-size: 2rem; font-weight: 800; line-height: 1; }
-    .stats .lbl { margin-top: 6px; font-size: .85rem; font-weight: 700; opacity: .7; }
+    /* El seguimiento usa una ficha más ancha que los demás paneles. */
+    .sheet.wide { width: min(760px, 100%); }
+
+    /* Pestañas del seguimiento: Resumen y Detalle. */
+    .seg-tabs {
+      display: flex; gap: 4px; margin-top: 18px; padding: 4px;
+      background: rgba(130,20,14,.08); border-radius: 16px;
+    }
+    .seg-tabs button {
+      flex: 1; min-height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 1rem; font-weight: 700; color: rgba(130,20,14,.62);
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .seg-tabs button svg { width: 19px; height: 19px; }
+    /* La pestaña elegida va en burdeos, como identidad propia. */
+    .seg-tabs button.active { background: var(--burdeos); color: var(--crema); }
+
+    /* Título corto de cada bloque del seguimiento. */
+    .seg-title { margin: 26px 0 0; font-size: 1.12rem; font-weight: 800; }
+
+    /* Tarjetas de actividad: rosa suave con icono coral. */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .stats .box {
+      background: color-mix(in srgb, var(--rosa) 34%, var(--crema));
+      border-radius: 18px; padding: 16px 14px;
+    }
+    .stats .box svg { width: 26px; height: 26px; color: var(--coral); display: block; }
+    .stats .big { margin-top: 10px; font-size: clamp(1.55rem, 5vw, 2.1rem); font-weight: 800; line-height: 1; text-align: right; }
+    .stats .lbl { margin-top: 6px; font-size: .88rem; font-weight: 700; color: var(--coral); text-align: right; }
+
+    /* Fila de la gráfica: título a un lado y controles al otro. */
+    .chart-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 26px;
+    }
+    .chart-head .seg-title { margin: 0; }
+    .chart-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Selector de periodo: Semana o Mes. */
+    .seg-period { display: flex; gap: 3px; padding: 3px; background: rgba(130,20,14,.08); border-radius: 999px; }
+    .seg-period button {
+      min-height: 36px; padding: 6px 16px; border-radius: 999px;
+      font-size: .92rem; font-weight: 700; color: rgba(130,20,14,.62);
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .seg-period button.active { background: #fff8f4; color: var(--burdeos); box-shadow: 0 2px 8px rgba(130,20,14,.16); }
+
+    /* Flechas y nombre del periodo que se está mirando. */
+    .seg-nav { display: flex; align-items: center; gap: 4px; }
+    .seg-nav button {
+      width: 36px; height: 36px; min-height: 36px; border-radius: 50%;
+      display: grid; place-items: center; color: var(--burdeos);
+      background: rgba(130,20,14,.08);
+    }
+    .seg-nav button svg { width: 17px; height: 17px; }
+    .seg-nav button:disabled { opacity: .30; cursor: default; }
+    .seg-nav .period-name { min-width: 104px; text-align: center; font-weight: 700; font-size: .95rem; }
+
+    /* Gráfica de barras de horas de enfoque. */
+    .chart {
+      display: flex; align-items: stretch; gap: 8px;
+      height: 196px; margin-top: 18px; padding-top: 4px;
+    }
+    .chart.month { gap: 3px; }
+    /* Cada columna: valor arriba, barra en medio y día abajo. */
+    .chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+    .chart-val { height: 20px; font-size: .74rem; font-weight: 800; color: var(--burdeos); white-space: nowrap; }
+    /* Carril suave detrás de cada barra, también cuando vale cero. */
+    .chart-track {
+      flex: 1; width: 100%; max-width: 38px;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(130,20,14,.06); border-radius: 8px 8px 4px 4px;
+    }
+    .chart.month .chart-track { max-width: 16px; border-radius: 5px 5px 3px 3px; }
+    /* Barra coral; la de hoy va en verde, como la hoja del tomate. */
+    .chart-bar { width: 100%; min-height: 3px; background: var(--coral); border-radius: 8px 8px 4px 4px; transition: height .4s ease; }
+    .chart.month .chart-bar { border-radius: 5px 5px 3px 3px; }
+    .chart-bar.today { background: #7d9b4e; }
+    .chart-lbl { height: 22px; padding-top: 5px; font-size: .8rem; font-weight: 700; color: rgba(130,20,14,.60); text-transform: capitalize; }
+
+    /* Aviso corto cuando aún no hay pomodoros. */
+    .seg-empty { margin: 16px 0 0; text-align: center; font-weight: 600; color: rgba(130,20,14,.62); }
+
+    /* Detalle por tarea: nombre a la izquierda y tiempo a la derecha. */
+    .detail-head, .detail-row, .detail-total {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+    }
+    .detail-head {
+      margin-top: 22px; padding-bottom: 8px;
+      font-size: .85rem; font-weight: 800; color: rgba(130,20,14,.55);
+      border-bottom: 2px dashed rgba(130,20,14,.18);
+    }
+    .detail-row { padding: 13px 2px; border-bottom: 1px solid rgba(130,20,14,.10); }
+    .detail-row .name { font-weight: 700; overflow-wrap: anywhere; }
+    .detail-row .pomos { margin-left: 8px; font-size: .88rem; font-weight: 700; color: rgba(130,20,14,.55); white-space: nowrap; }
+    .detail-row .time, .detail-total .time { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* Fila de total al final del detalle. */
+    .detail-total { padding: 15px 2px 2px; font-size: 1.08rem; font-weight: 800; }
+
+    /* En móvil las tarjetas se aprietan sin perder lectura. */
+    @media (max-width: 560px) {
+      .sheet.wide { padding: 22px 18px 26px; }
+      .stats { gap: 8px; }
+      .stats .box { padding: 13px 10px; }
+      .stats .lbl { font-size: .78rem; }
+      .chart { height: 168px; gap: 5px; }
+      .chart.month { gap: 2px; }
+      .chart-val { font-size: .66rem; }
+      .seg-nav .period-name { min-width: 92px; }
+    }
 
     /* Pasos del enfoque anclado. */
     .steps { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
@@ -751,7 +857,13 @@
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fuente del reloj",
         statPomos: "Pomodoros", statFocus: "Min de enfoque", statTasks: "Tareas hechas",
-        signinSoon: "Pronto podrás entrar con tu cuenta y guardar tus tareas y tu seguimiento.",
+        summary: "Resumen", detail: "Detalle", activity: "Actividad", focusChart: "Enfoque",
+        focusHours: "Horas de enfoque", daysUsed: "Días de uso", streakDays: "Racha de días",
+        week: "Semana", month: "Mes", thisWeek: "Esta semana", lastWeek: "Semana pasada",
+        thisMonth: "Este mes", lastMonth: "Mes pasado", prevPeriod: "Anterior", nextPeriod: "Siguiente",
+        noTask: "Sin tarea", total: "Total", timeCol: "Tiempo",
+        emptyTracking: "Completa un Pomodoro y aparecerá aquí.",
+        signinSoon: "Tus tareas y tu seguimiento se guardan en este navegador. Pronto podrás entrar con tu cuenta.",
         anchorLead: "Un ritual corto que le dice a tu cerebro: ahora toca concentrarse.",
         anchor1: "Trabaja 25 minutos en una sola tarea.",
         anchor2: "Descansa 5 minutos. Levántate, mira lejos.",
@@ -772,7 +884,13 @@
         sound: "Sound when done", vibrate: "Vibrate when done",
         minutes: "Minutes", apply: "Apply", clockFont: "Clock font",
         statPomos: "Pomodoros", statFocus: "Focus minutes", statTasks: "Tasks done",
-        signinSoon: "Soon you will sign in and keep your tasks and tracking saved.",
+        summary: "Summary", detail: "Detail", activity: "Activity", focusChart: "Focus",
+        focusHours: "Hours focused", daysUsed: "Days used", streakDays: "Day streak",
+        week: "Week", month: "Month", thisWeek: "This week", lastWeek: "Last week",
+        thisMonth: "This month", lastMonth: "Last month", prevPeriod: "Previous", nextPeriod: "Next",
+        noTask: "No task", total: "Total", timeCol: "Time",
+        emptyTracking: "Complete a Pomodoro and it will appear here.",
+        signinSoon: "Your tasks and tracking are saved in this browser. Soon you will be able to sign in.",
         anchorLead: "A short ritual that tells your brain: now we focus.",
         anchor1: "Work 25 minutes on a single task.",
         anchor2: "Rest 5 minutes. Stand up, look far away.",
@@ -794,7 +912,13 @@
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
         minutes: "Minutes", apply: "Appliquer", clockFont: "Police de l'horloge",
         statPomos: "Pomodoros", statFocus: "Min de concentration", statTasks: "Tâches terminées",
-        signinSoon: "Bientôt, tu pourras te connecter et garder tes tâches et ton suivi.",
+        summary: "Résumé", detail: "Détail", activity: "Activité", focusChart: "Concentration",
+        focusHours: "Heures de concentration", daysUsed: "Jours d'utilisation", streakDays: "Jours d'affilée",
+        week: "Semaine", month: "Mois", thisWeek: "Cette semaine", lastWeek: "Semaine dernière",
+        thisMonth: "Ce mois-ci", lastMonth: "Mois dernier", prevPeriod: "Précédent", nextPeriod: "Suivant",
+        noTask: "Sans tâche", total: "Total", timeCol: "Temps",
+        emptyTracking: "Termine un Pomodoro et il apparaîtra ici.",
+        signinSoon: "Tes tâches et ton suivi sont enregistrés dans ce navigateur. Bientôt, tu pourras te connecter.",
         anchorLead: "Un petit rituel qui dit à ton cerveau : c'est le moment de se concentrer.",
         anchor1: "Travaille 25 minutes sur une seule tâche.",
         anchor2: "Repose-toi 5 minutes. Lève-toi, regarde au loin.",
@@ -816,7 +940,13 @@
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
         minutes: "Minuti", apply: "Applica", clockFont: "Carattere dell'orologio",
         statPomos: "Pomodori", statFocus: "Min di concentrazione", statTasks: "Attività completate",
-        signinSoon: "Presto potrai accedere e salvare le tue attività e il tuo monitoraggio.",
+        summary: "Riepilogo", detail: "Dettaglio", activity: "Attività", focusChart: "Concentrazione",
+        focusHours: "Ore di concentrazione", daysUsed: "Giorni di utilizzo", streakDays: "Giorni di fila",
+        week: "Settimana", month: "Mese", thisWeek: "Questa settimana", lastWeek: "Settimana scorsa",
+        thisMonth: "Questo mese", lastMonth: "Mese scorso", prevPeriod: "Precedente", nextPeriod: "Successivo",
+        noTask: "Senza attività", total: "Totale", timeCol: "Tempo",
+        emptyTracking: "Completa un Pomodoro e apparirà qui.",
+        signinSoon: "Le tue attività e il monitoraggio sono salvati in questo browser. Presto potrai accedere.",
         anchorLead: "Un piccolo rituale che dice al tuo cervello: ora ci si concentra.",
         anchor1: "Lavora 25 minuti su una sola attività.",
         anchor2: "Riposa 5 minuti. Alzati, guarda lontano.",
@@ -838,7 +968,13 @@
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fonte do relógio",
         statPomos: "Pomodoros", statFocus: "Min de foco", statTasks: "Tarefas concluídas",
-        signinSoon: "Em breve poderás iniciar sessão e guardar as tuas tarefas e o teu acompanhamento.",
+        summary: "Resumo", detail: "Detalhe", activity: "Atividade", focusChart: "Foco",
+        focusHours: "Horas de foco", daysUsed: "Dias de uso", streakDays: "Dias seguidos",
+        week: "Semana", month: "Mês", thisWeek: "Esta semana", lastWeek: "Semana passada",
+        thisMonth: "Este mês", lastMonth: "Mês passado", prevPeriod: "Anterior", nextPeriod: "Seguinte",
+        noTask: "Sem tarefa", total: "Total", timeCol: "Tempo",
+        emptyTracking: "Completa um Pomodoro e aparecerá aqui.",
+        signinSoon: "As tuas tarefas e o acompanhamento ficam guardados neste navegador. Em breve poderás iniciar sessão.",
         anchorLead: "Um pequeno ritual que diz ao teu cérebro: agora é hora de te concentrares.",
         anchor1: "Trabalha 25 minutos numa só tarefa.",
         anchor2: "Descansa 5 minutos. Levanta-te, olha para longe.",
@@ -860,7 +996,13 @@
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
         minutes: "Minuten", apply: "Anwenden", clockFont: "Uhrschrift",
         statPomos: "Pomodoros", statFocus: "Fokusminuten", statTasks: "Erledigte Aufgaben",
-        signinSoon: "Bald kannst du dich anmelden und deine Aufgaben und deinen Verlauf speichern.",
+        summary: "Übersicht", detail: "Details", activity: "Aktivität", focusChart: "Fokus",
+        focusHours: "Fokusstunden", daysUsed: "Nutzungstage", streakDays: "Tage in Folge",
+        week: "Woche", month: "Monat", thisWeek: "Diese Woche", lastWeek: "Letzte Woche",
+        thisMonth: "Dieser Monat", lastMonth: "Letzter Monat", prevPeriod: "Zurück", nextPeriod: "Weiter",
+        noTask: "Ohne Aufgabe", total: "Gesamt", timeCol: "Zeit",
+        emptyTracking: "Schließe einen Pomodoro ab, dann erscheint er hier.",
+        signinSoon: "Deine Aufgaben und dein Verlauf werden in diesem Browser gespeichert. Bald kannst du dich anmelden.",
         anchorLead: "Ein kurzes Ritual, das deinem Gehirn sagt: Jetzt konzentrieren wir uns.",
         anchor1: "Arbeite 25 Minuten an einer einzigen Aufgabe.",
         anchor2: "Ruh dich 5 Minuten aus. Steh auf, schau in die Ferne.",
@@ -886,8 +1028,14 @@
       fuenteReloj: "fredoka",
       tareas: [],
       tareaActual: null,
-      stats: { pomos: 0, enfoque: 0 }
+      // Historial por día: pomodoros y minutos de enfoque por tarea.
+      historial: {}
     };
+
+    // Qué se está mirando dentro del seguimiento.
+    var segPestana = "resumen";
+    var segPeriodo = "semana";
+    var segDesplazamiento = 0;
 
     // Atajos a los elementos de la página.
     var logoImg = document.getElementById("logoImg");
@@ -909,6 +1057,111 @@
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+    }
+
+    // Guarda tareas, ajustes e historial en este navegador, sin cuenta.
+    // Así todo sigue ahí al recargar la página.
+    function guardarDatos() {
+      try {
+        localStorage.setItem("pomolab-engine-v1", JSON.stringify({
+          idioma: estado.idioma,
+          duraciones: estado.duraciones,
+          bucle: estado.bucle,
+          sonido: estado.sonido,
+          vibrar: estado.vibrar,
+          fuenteReloj: estado.fuenteReloj,
+          tareas: estado.tareas,
+          tareaActual: estado.tareaActual,
+          historial: estado.historial
+        }));
+      } catch (e) { /* Si el navegador no deja guardar, la app sigue igual. */ }
+    }
+
+    // Recupera lo guardado al abrir la página.
+    function cargarDatos() {
+      try {
+        var datos = JSON.parse(localStorage.getItem("pomolab-engine-v1") || "null");
+        if (!datos) return;
+        if (TEXTOS[datos.idioma]) estado.idioma = datos.idioma;
+        // Solo se aceptan minutos dentro del rango permitido.
+        ["pomodoro", "short", "long"].forEach(function (modo) {
+          var v = datos.duraciones && datos.duraciones[modo];
+          if (v >= 1 && v <= 180) estado.duraciones[modo] = v;
+        });
+        if (datos.bucle >= 0 && datos.bucle <= 2) estado.bucle = datos.bucle;
+        if (typeof datos.sonido === "boolean") estado.sonido = datos.sonido;
+        if (typeof datos.vibrar === "boolean") estado.vibrar = datos.vibrar;
+        if (["fredoka", "baloo", "russo", "jakarta"].indexOf(datos.fuenteReloj) >= 0) {
+          estado.fuenteReloj = datos.fuenteReloj;
+        }
+        if (Array.isArray(datos.tareas)) estado.tareas = datos.tareas;
+        estado.tareaActual = datos.tareaActual || null;
+        if (datos.historial && typeof datos.historial === "object") estado.historial = datos.historial;
+      } catch (e) { /* Datos dañados: se empieza de cero, sin romper nada. */ }
+    }
+
+    // Convierte una fecha en clave de día, por ejemplo 2026-12-12.
+    // Se usa la fecha local, no la de otro país.
+    function claveFecha(fecha) {
+      var mes = fecha.getMonth() + 1;
+      var dia = fecha.getDate();
+      return fecha.getFullYear() + "-" + (mes < 10 ? "0" : "") + mes + "-" + (dia < 10 ? "0" : "") + dia;
+    }
+
+    // Apunta un Pomodoro terminado en el historial de hoy.
+    // Guarda también a qué tarea fue, para el detalle.
+    function registrarPomo(tarea) {
+      var clave = claveFecha(new Date());
+      var dia = estado.historial[clave] || { pomos: 0, minutos: 0, tareas: {} };
+      dia.pomos++;
+      dia.minutos += estado.duraciones.pomodoro;
+      var id = tarea ? String(tarea.id) : "sin";
+      var registro = dia.tareas[id] || { titulo: tarea ? tarea.titulo : null, pomos: 0, minutos: 0 };
+      if (tarea) registro.titulo = tarea.titulo;
+      registro.pomos++;
+      registro.minutos += estado.duraciones.pomodoro;
+      dia.tareas[id] = registro;
+      estado.historial[clave] = dia;
+    }
+
+    // Suma todos los minutos de enfoque guardados.
+    function minutosTotales() {
+      return Object.values(estado.historial).reduce(function (suma, dia) {
+        return suma + (dia.minutos || 0);
+      }, 0);
+    }
+
+    // Cuenta los días en los que hubo al menos un Pomodoro.
+    function diasDeUso() {
+      return Object.values(estado.historial).filter(function (dia) {
+        return dia.pomos > 0;
+      }).length;
+    }
+
+    // Cuenta la racha: días seguidos con Pomodoro hasta hoy o ayer.
+    function rachaDeDias() {
+      var fecha = new Date();
+      // Si hoy aún no hay Pomodoro, la racha puede venir de ayer.
+      if (!estado.historial[claveFecha(fecha)]) fecha.setDate(fecha.getDate() - 1);
+      var racha = 0;
+      while (estado.historial[claveFecha(fecha)] && estado.historial[claveFecha(fecha)].pomos > 0) {
+        racha++;
+        fecha.setDate(fecha.getDate() - 1);
+      }
+      return racha;
+    }
+
+    // Muestra minutos como horas con un decimal, por ejemplo 2,5 h.
+    function formatearHoras(minutos) {
+      var horas = (minutos / 60).toLocaleString(estado.idioma, { maximumFractionDigits: 1 });
+      return horas + " h";
+    }
+
+    // Muestra minutos como reloj, por ejemplo 02:30.
+    function formatearTiempo(minutos) {
+      var h = Math.floor(minutos / 60);
+      var m = minutos % 60;
+      return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
     }
 
     // Pinta el reloj, la barra y el título de la pestaña.
@@ -1015,10 +1268,11 @@
       sonar();
       if (estado.vibrar && navigator.vibrate) navigator.vibrate([180, 80, 180]);
       if (estado.modo === "pomodoro") {
-        estado.stats.pomos++;
-        estado.stats.enfoque += estado.duraciones.pomodoro;
         var tarea = estado.tareas.find(function (x) { return x.id === estado.tareaActual; });
+        // El Pomodoro suma al seguimiento de hoy, con su tarea.
+        registrarPomo(tarea && !tarea.hecha ? tarea : null);
         if (tarea && !tarea.hecha) { tarea.pomos++; pintarTareas(); }
+        guardarDatos();
       }
       if (estado.bucle === 2) {
         cambiarModo(estado.modo);
@@ -1053,6 +1307,7 @@
       repeatBtn.classList.toggle("on", estado.bucle > 0);
       repeatBtn.classList.toggle("one", estado.bucle === 2);
       repeatBtn.setAttribute("aria-pressed", estado.bucle > 0 ? "true" : "false");
+      guardarDatos();
       avisar(t(["repeatOff", "repeatAll", "repeatOne"][estado.bucle]));
     });
 
@@ -1076,6 +1331,7 @@
         check.addEventListener("click", function (e) {
           e.stopPropagation();
           tarea.hecha = !tarea.hecha;
+          guardarDatos();
           pintarTareas(); pintarActual();
         });
 
@@ -1098,12 +1354,14 @@
           e.stopPropagation();
           estado.tareas = estado.tareas.filter(function (x) { return x.id !== tarea.id; });
           if (estado.tareaActual === tarea.id) estado.tareaActual = null;
+          guardarDatos();
           pintarTareas(); pintarActual();
         });
 
         // Tocar la tarea la convierte en la actual.
         li.addEventListener("click", function () {
           estado.tareaActual = tarea.id;
+          guardarDatos();
           pintarTareas(); pintarActual();
         });
 
@@ -1122,6 +1380,7 @@
       estado.tareas.push(tarea);
       if (!estado.tareaActual) estado.tareaActual = tarea.id;
       input.value = "";
+      guardarDatos();
       pintarTareas(); pintarActual();
     });
 
@@ -1178,11 +1437,301 @@
       return fila;
     }
 
+    // Prepara las columnas de la gráfica: 7 días o todo el mes.
+    // También devuelve el nombre del periodo que se está mirando.
+    function datosGrafica() {
+      var hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      var columnas = [];
+      var titulo = "";
+
+      if (segPeriodo === "semana") {
+        // La semana empieza en lunes.
+        var lunes = new Date(hoy);
+        lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7) + segDesplazamiento * 7);
+        for (var i = 0; i < 7; i++) {
+          var fechaSemana = new Date(lunes);
+          fechaSemana.setDate(lunes.getDate() + i);
+          var diaSemana = estado.historial[claveFecha(fechaSemana)];
+          columnas.push({
+            etiqueta: new Intl.DateTimeFormat(estado.idioma, { weekday: "narrow" }).format(fechaSemana),
+            minutos: diaSemana ? diaSemana.minutos : 0,
+            esHoy: claveFecha(fechaSemana) === claveFecha(hoy)
+          });
+        }
+        if (segDesplazamiento === 0) titulo = t("thisWeek");
+        else if (segDesplazamiento === -1) titulo = t("lastWeek");
+        else {
+          // Semanas más viejas se nombran con sus fechas.
+          var domingo = new Date(lunes);
+          domingo.setDate(lunes.getDate() + 6);
+          var formato = new Intl.DateTimeFormat(estado.idioma, { day: "numeric", month: "short" });
+          titulo = formato.format(lunes) + " – " + formato.format(domingo);
+        }
+      } else {
+        // Un mes: una columna por cada día.
+        var primero = new Date(hoy.getFullYear(), hoy.getMonth() + segDesplazamiento, 1);
+        var diasMes = new Date(primero.getFullYear(), primero.getMonth() + 1, 0).getDate();
+        for (var d = 1; d <= diasMes; d++) {
+          var fechaMes = new Date(primero.getFullYear(), primero.getMonth(), d);
+          var diaMes = estado.historial[claveFecha(fechaMes)];
+          columnas.push({
+            // Solo se rotulan algunos días, para que no se amontonen.
+            etiqueta: (d === 1 || d % 5 === 0) ? String(d) : "",
+            minutos: diaMes ? diaMes.minutos : 0,
+            esHoy: claveFecha(fechaMes) === claveFecha(hoy)
+          });
+        }
+        if (segDesplazamiento === 0) titulo = t("thisMonth");
+        else if (segDesplazamiento === -1) titulo = t("lastMonth");
+        else titulo = new Intl.DateTimeFormat(estado.idioma, { month: "long", year: "numeric" }).format(primero);
+      }
+      return { columnas: columnas, titulo: titulo };
+    }
+
+    // Junta el tiempo de cada tarea sumando todos los días.
+    // Las tareas borradas siguen saliendo: su tiempo ya se hizo.
+    function detallePorTarea() {
+      var mapa = {};
+      Object.values(estado.historial).forEach(function (dia) {
+        Object.entries(dia.tareas || {}).forEach(function (par) {
+          var registro = mapa[par[0]] || { titulo: par[1].titulo, pomos: 0, minutos: 0 };
+          if (par[1].titulo) registro.titulo = par[1].titulo;
+          registro.pomos += par[1].pomos || 0;
+          registro.minutos += par[1].minutos || 0;
+          mapa[par[0]] = registro;
+        });
+      });
+      return Object.values(mapa).sort(function (a, b) { return b.minutos - a.minutos; });
+    }
+
+    // Pinta el resumen: tarjetas de actividad y gráfica de enfoque.
+    function pintarResumen() {
+      var tituloActividad = document.createElement("h3");
+      tituloActividad.className = "seg-title";
+      tituloActividad.textContent = t("activity");
+      sheetBody.appendChild(tituloActividad);
+
+      // Tres tarjetas: horas, días de uso y racha.
+      var tarjetas = document.createElement("div");
+      tarjetas.className = "stats";
+      [
+        ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+         // Con menos de una hora se ven los minutos, no un 0 h.
+         minutosTotales() < 60 ? minutosTotales() + " min" : formatearHoras(minutosTotales()), t("focusHours")],
+        ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+         diasDeUso(), t("daysUsed")],
+        ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2.5 4.5-2.5 7a2.5 2.5 0 0 0 5 0c0-1-.5-1.8-1-2.5 2 1.2 3.5 3.4 3.5 6a5 5 0 0 1-10 0c0-4.5 4-6.5 5-10.5Z"/></svg>',
+         rachaDeDias(), t("streakDays")]
+      ].forEach(function (tarjeta) {
+        var box = document.createElement("div");
+        box.className = "box";
+        box.innerHTML = tarjeta[0] + '<div class="big"></div><div class="lbl"></div>';
+        box.querySelector(".big").textContent = tarjeta[1];
+        box.querySelector(".lbl").textContent = tarjeta[2];
+        tarjetas.appendChild(box);
+      });
+      sheetBody.appendChild(tarjetas);
+
+      // Cabecera de la gráfica con selector Semana / Mes y flechas.
+      var datos = datosGrafica();
+      var cabecera = document.createElement("div");
+      cabecera.className = "chart-head";
+      var tituloGrafica = document.createElement("h3");
+      tituloGrafica.className = "seg-title";
+      tituloGrafica.textContent = t("focusChart");
+      cabecera.appendChild(tituloGrafica);
+
+      var controles = document.createElement("div");
+      controles.className = "chart-controls";
+
+      // Selector de periodo: al cambiar, se vuelve al periodo actual.
+      var selector = document.createElement("div");
+      selector.className = "seg-period";
+      [["semana", t("week")], ["mes", t("month")]].forEach(function (opcion) {
+        var b = document.createElement("button");
+        b.textContent = opcion[1];
+        b.className = segPeriodo === opcion[0] ? "active" : "";
+        b.setAttribute("aria-pressed", segPeriodo === opcion[0] ? "true" : "false");
+        b.addEventListener("click", function () {
+          if (segPeriodo === opcion[0]) return;
+          segPeriodo = opcion[0];
+          segDesplazamiento = 0;
+          pintarSeguimiento();
+        });
+        selector.appendChild(b);
+      });
+      controles.appendChild(selector);
+
+      // Flechas para mirar periodos anteriores, sin pasar de hoy.
+      var nav = document.createElement("div");
+      nav.className = "seg-nav";
+      var anterior = document.createElement("button");
+      anterior.setAttribute("aria-label", t("prevPeriod"));
+      anterior.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>';
+      anterior.addEventListener("click", function () {
+        segDesplazamiento--;
+        pintarSeguimiento();
+      });
+      var nombrePeriodo = document.createElement("span");
+      nombrePeriodo.className = "period-name";
+      nombrePeriodo.textContent = datos.titulo;
+      var siguiente = document.createElement("button");
+      siguiente.setAttribute("aria-label", t("nextPeriod"));
+      siguiente.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>';
+      siguiente.disabled = segDesplazamiento >= 0;
+      siguiente.addEventListener("click", function () {
+        if (segDesplazamiento < 0) segDesplazamiento++;
+        pintarSeguimiento();
+      });
+      nav.appendChild(anterior);
+      nav.appendChild(nombrePeriodo);
+      nav.appendChild(siguiente);
+      controles.appendChild(nav);
+      cabecera.appendChild(controles);
+      sheetBody.appendChild(cabecera);
+
+      // Barras del periodo: la escala llega al menos a una hora.
+      var grafica = document.createElement("div");
+      grafica.className = "chart" + (segPeriodo === "mes" ? " month" : "");
+      var maximo = Math.max.apply(null, datos.columnas.map(function (c) { return c.minutos; }).concat([60]));
+      var totalPeriodo = datos.columnas.reduce(function (suma, c) { return suma + c.minutos; }, 0);
+      grafica.setAttribute("role", "img");
+      grafica.setAttribute("aria-label", t("focusChart") + ": " + datos.titulo + ", " + formatearTiempo(totalPeriodo));
+      datos.columnas.forEach(function (columna) {
+        var col = document.createElement("div");
+        col.className = "chart-col";
+        col.setAttribute("aria-hidden", "true");
+        var valor = document.createElement("div");
+        valor.className = "chart-val";
+        // En el mes el valor solo cabe si la barra es ancha: se omite.
+        valor.textContent = segPeriodo === "semana" && columna.minutos > 0
+          ? (columna.minutos >= 60 ? formatearHoras(columna.minutos) : columna.minutos + "m")
+          : "";
+        var carril = document.createElement("div");
+        carril.className = "chart-track";
+        var barraGrafica = document.createElement("div");
+        barraGrafica.className = "chart-bar" + (columna.esHoy ? " today" : "");
+        barraGrafica.style.height = (columna.minutos / maximo * 100) + "%";
+        if (!columna.minutos) barraGrafica.style.minHeight = "0";
+        carril.appendChild(barraGrafica);
+        var etiqueta = document.createElement("div");
+        etiqueta.className = "chart-lbl";
+        etiqueta.textContent = columna.etiqueta;
+        col.appendChild(valor);
+        col.appendChild(carril);
+        col.appendChild(etiqueta);
+        grafica.appendChild(col);
+      });
+      sheetBody.appendChild(grafica);
+
+      // Sin pomodoros aún, un aviso corto bajo la gráfica.
+      if (!minutosTotales()) {
+        var vacio = document.createElement("p");
+        vacio.className = "seg-empty";
+        vacio.textContent = t("emptyTracking");
+        sheetBody.appendChild(vacio);
+      }
+    }
+
+    // Pinta el detalle: tiempo total por tarea, de mayor a menor.
+    function pintarDetalle() {
+      var filas = detallePorTarea();
+      if (!filas.length) {
+        var vacio = document.createElement("p");
+        vacio.className = "seg-empty";
+        vacio.textContent = t("emptyTracking");
+        sheetBody.appendChild(vacio);
+        return;
+      }
+
+      // Cabecera de la lista: tarea y tiempo.
+      var cabecera = document.createElement("div");
+      cabecera.className = "detail-head";
+      var colTarea = document.createElement("span");
+      colTarea.textContent = t("tasks");
+      var colTiempo = document.createElement("span");
+      colTiempo.textContent = t("timeCol") + " (HH:MM)";
+      cabecera.appendChild(colTarea);
+      cabecera.appendChild(colTiempo);
+      sheetBody.appendChild(cabecera);
+
+      // Una fila por tarea, con sus pomodoros y su tiempo.
+      filas.forEach(function (fila) {
+        var filaEl = document.createElement("div");
+        filaEl.className = "detail-row";
+        var izquierda = document.createElement("span");
+        var nombre = document.createElement("span");
+        nombre.className = "name";
+        nombre.textContent = fila.titulo || t("noTask");
+        var pomos = document.createElement("span");
+        pomos.className = "pomos";
+        pomos.textContent = fila.pomos + " ●";
+        izquierda.appendChild(nombre);
+        izquierda.appendChild(pomos);
+        var tiempo = document.createElement("span");
+        tiempo.className = "time";
+        tiempo.textContent = formatearTiempo(fila.minutos);
+        filaEl.appendChild(izquierda);
+        filaEl.appendChild(tiempo);
+        sheetBody.appendChild(filaEl);
+      });
+
+      // Total de todo el enfoque al final.
+      var total = document.createElement("div");
+      total.className = "detail-total";
+      var totalNombre = document.createElement("span");
+      totalNombre.textContent = t("total");
+      var totalTiempo = document.createElement("span");
+      totalTiempo.className = "time";
+      totalTiempo.textContent = formatearTiempo(minutosTotales());
+      total.appendChild(totalNombre);
+      total.appendChild(totalTiempo);
+      sheetBody.appendChild(total);
+    }
+
+    // Pinta el seguimiento entero: pestañas y la vista elegida.
+    function pintarSeguimiento() {
+      sheetBody.innerHTML = "";
+
+      // Pestañas Resumen y Detalle, sin Ranking: distrae y pide cuentas.
+      var pestanas = document.createElement("div");
+      pestanas.className = "seg-tabs";
+      pestanas.setAttribute("role", "tablist");
+      [
+        ["resumen", t("summary"),
+         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'],
+        ["detalle", t("detail"),
+         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>']
+      ].forEach(function (pestana) {
+        var b = document.createElement("button");
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", segPestana === pestana[0] ? "true" : "false");
+        b.className = segPestana === pestana[0] ? "active" : "";
+        b.innerHTML = pestana[2];
+        var texto = document.createElement("span");
+        texto.textContent = pestana[1];
+        b.appendChild(texto);
+        b.addEventListener("click", function () {
+          segPestana = pestana[0];
+          pintarSeguimiento();
+        });
+        pestanas.appendChild(b);
+      });
+      sheetBody.appendChild(pestanas);
+
+      // Debajo va la vista elegida.
+      if (segPestana === "resumen") pintarResumen();
+      else pintarDetalle();
+    }
+
     // Abre el panel pedido desde el menú o la barra.
     function abrirPanel(nombre) {
       dropdown.classList.remove("open");
       menuBtn.setAttribute("aria-expanded", "false");
       sheetBody.innerHTML = "";
+      // Solo el seguimiento necesita la ficha ancha.
+      overlay.querySelector(".sheet").classList.toggle("wide", nombre === "seguimiento");
 
       if (nombre === "entrar") {
         sheetTitle.textContent = t("signinFull");
@@ -1192,29 +1741,16 @@
         sheetBody.appendChild(p);
       }
 
-      // Panel de seguimiento: pomodoros, enfoque y tareas hechas.
+      // Panel de seguimiento: resumen con gráfica y detalle por tarea.
       if (nombre === "seguimiento") {
         sheetTitle.textContent = t("tracking");
-        var hechas = estado.tareas.filter(function (x) { return x.hecha; }).length;
-        var stats = document.createElement("div");
-        stats.className = "stats";
-        [[estado.stats.pomos, t("statPomos")],
-         [estado.stats.enfoque, t("statFocus")],
-         [hechas, t("statTasks")]].forEach(function (par) {
-          var box = document.createElement("div");
-          box.className = "box";
-          box.innerHTML = '<div class="big"></div><div class="lbl"></div>';
-          box.querySelector(".big").textContent = par[0];
-          box.querySelector(".lbl").textContent = par[1];
-          stats.appendChild(box);
-        });
-        sheetBody.appendChild(stats);
+        pintarSeguimiento();
       }
 
       if (nombre === "ajustes") {
         sheetTitle.textContent = t("settings");
-        sheetBody.appendChild(filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; }));
-        sheetBody.appendChild(filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; }));
+        sheetBody.appendChild(filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(); }));
+        sheetBody.appendChild(filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; guardarDatos(); }));
       }
 
       if (nombre === "personalizar") {
@@ -1269,6 +1805,7 @@
             pintarReloj();
             estado.fuenteReloj = fuente[0];
             document.body.dataset.clockfont = fuente[0];
+            guardarDatos();
             cerrarPanel();
             avisar(fuente[1]);
           });
@@ -1286,6 +1823,7 @@
           });
           pausar();
           cambiarModo(estado.modo);
+          guardarDatos();
           cerrarPanel();
         });
         sheetBody.appendChild(aplicar);
@@ -1303,6 +1841,7 @@
           b.textContent = idioma[1];
           b.addEventListener("click", function () {
             estado.idioma = idioma[0];
+            guardarDatos();
             aplicarIdioma();
             cerrarPanel();
           });
@@ -1392,10 +1931,17 @@
     // Si nadie toca, entra sola a los 7,5 segundos.
     splashTimer = setTimeout(cerrarSplash, 7500);
 
-    // Arranque: reloj listo y lista vacía.
+    // Arranque: se recupera lo guardado y se deja todo listo.
+    cargarDatos();
+    estado.quedan = estado.duraciones.pomodoro * 60;
+    document.body.dataset.clockfont = estado.fuenteReloj;
+    // El botón de bucle refleja lo que estaba elegido.
+    repeatBtn.classList.toggle("on", estado.bucle > 0);
+    repeatBtn.classList.toggle("one", estado.bucle === 2);
+    repeatBtn.setAttribute("aria-pressed", estado.bucle > 0 ? "true" : "false");
+    aplicarIdioma();
     pintarReloj();
     pintarCiclo();
-    pintarTareas();
     pintarActual();
   </script>
 </body>
