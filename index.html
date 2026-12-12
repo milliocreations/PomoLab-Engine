@@ -87,14 +87,14 @@
       /* Chat de Pomi en Pomodoro: crema, burdeos y coral. */
       --chat-bg: var(--crema); --chat-ink: var(--burdeos);
       --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
-      --chat-soft: rgba(203, 86, 79, .14); --chat-accent: var(--coral);
+      --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .22);
-      /* Tomate de fondo de Pomi en Pomodoro: burdeos, destaca sobre el coral. */
+      /* Tomate de fondo de Pomi en Pomodoro: burdeos plano, destaca sobre el coral. */
       --pomi-fondo: var(--burdeos);
-      /* Borde suave crema y sombra marcada: separan el tomate del coral. */
-      --pomi-borde: rgba(254, 236, 229, .42);
-      --pomi-sombra: rgba(60, 6, 4, .44);
+      /* Borde fino crema y sombra muy suave: separan el tomate del coral. */
+      --pomi-borde: rgba(254, 236, 229, .75);
+      --pomi-sombra: rgba(60, 6, 4, .22);
     }
 
     /* Un solo aspecto: siempre el coral de Emilio; solo el modo tiñe el fondo. */
@@ -122,18 +122,18 @@
       --task-done-ink: var(--crema);
       --task-selected: var(--verde);
       --task-del-hover: rgba(66, 80, 43, .13);
-      /* Chat de Pomi en descanso corto: verdes suaves y oscuros. */
-      --chat-bg: color-mix(in srgb, var(--verde) 26%, var(--crema));
+      /* Chat de Pomi en descanso corto: crema y verde oscuro. */
+      --chat-bg: var(--crema);
       --chat-ink: #2f4214;
-      --chat-head-bg: #3c5313; --chat-head-ink: #f2f9e6;
-      --chat-soft: rgba(120, 166, 38, .20); --chat-accent: #5d821e;
+      --chat-head-bg: #3c5313; --chat-head-ink: var(--crema);
+      --chat-soft: rgba(120, 166, 38, .14); --chat-accent: #5d821e;
       --chat-user-bg: #435c22; --chat-user-ink: #f2f9e6;
       --chat-border: rgba(67, 92, 34, .32);
-      /* Tomate de Pomi en descanso corto: verde oscuro sobre el verde del fondo. */
+      /* Tomate de Pomi en descanso corto: verde oscuro plano sobre el verde del fondo. */
       --pomi-fondo: #3c5313;
-      /* Borde suave claro y sombra marcada: separan el tomate del verde. */
-      --pomi-borde: rgba(242, 249, 230, .48);
-      --pomi-sombra: rgba(24, 36, 6, .48);
+      /* Borde fino claro y sombra muy suave: separan el tomate del verde. */
+      --pomi-borde: rgba(242, 249, 230, .75);
+      --pomi-sombra: rgba(24, 36, 6, .22);
     }
     /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
     body[data-mode="long"] {
@@ -159,17 +159,17 @@
       /* La tarea elegida se marca con borde rosa, no verde. */
       --task-selected: var(--rosa);
       --task-del-hover: rgba(130, 20, 14, .12);
-      /* Chat de Pomi en descanso largo: crema y rosa sobre burdeos. */
+      /* Chat de Pomi en descanso largo: crema y burdeos, sin rosa pastel. */
       --chat-bg: var(--crema); --chat-ink: var(--burdeos);
-      --chat-head-bg: var(--rosa); --chat-head-ink: var(--burdeos);
-      --chat-soft: rgba(255, 184, 180, .48); --chat-accent: var(--coral);
+      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .24);
-      /* Tomate de Pomi en descanso largo: crema, para verse sobre el burdeos. */
+      /* Tomate de Pomi en descanso largo: crema plana, para verse sobre el burdeos. */
       --pomi-fondo: var(--crema);
-      /* Borde suave rosa y sombra marcada: separan el tomate del burdeos. */
-      --pomi-borde: rgba(255, 184, 180, .68);
-      --pomi-sombra: rgba(0, 0, 0, .50);
+      /* Borde fino coral y sombra muy suave: separan el tomate del burdeos. */
+      --pomi-borde: var(--coral);
+      --pomi-sombra: rgba(0, 0, 0, .26);
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
@@ -819,40 +819,25 @@
       transition: transform .18s ease;
     }
     /* Forma sencilla de tomate: redondeada, más ancha que alta. */
-    /* Su color cambia con la pantalla: burdeos, verde oscuro o crema. */
-    /* Sombra reforzada y borde suave: el tomate no se pierde en el fondo. */
+    /* Color plano y sólido según la pantalla: burdeos, verde oscuro o crema. */
+    /* Sin luces ni degradados: solo un borde fino y una sombra muy suave */
+    /* que sigue la forma redondeada del tomate, sin caja cuadrada detrás. */
     .pomo-btn::before {
       content: ""; position: absolute; z-index: 0;
       inset: -13px -5px -6px;
       background: var(--pomi-fondo);
+      border: 2px solid var(--pomi-borde);
       border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
-      box-shadow: 0 16px 30px var(--pomi-sombra),
-        0 5px 12px rgba(0,0,0,.30),
-        0 0 0 2px var(--pomi-borde),
-        inset 0 -13px 19px rgba(0,0,0,.24),
-        inset 0 5px 8px rgba(255,255,255,.10);
-      transition: background-color .6s ease, box-shadow .6s ease;
-    }
-    /* Una sola luz, pequeña y sutil, arriba a la izquierda del tomate. */
-    /* Lejos de la carita, para que no la lave ni le quite contraste. */
-    /* Abajo a la derecha va solo una sombra suave, que da volumen. */
-    .pomo-btn::after {
-      content: ""; position: absolute; z-index: 1;
-      inset: -13px -5px -6px;
-      background:
-        radial-gradient(ellipse 25% 14% at 24% 15%, rgba(254,236,229,.24), rgba(254,236,229,0) 72%),
-        radial-gradient(ellipse 46% 34% at 82% 92%, rgba(0,0,0,.14), rgba(0,0,0,0) 70%);
-      border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
-      pointer-events: none;
+      box-shadow: 0 8px 18px var(--pomi-sombra);
+      transition: background-color .6s ease, border-color .6s ease, box-shadow .6s ease;
     }
     /* Al pasar por encima se asoma un pelín, como saludando. */
     .pomo-btn:hover { transform: translateY(-3px) rotate(-1deg); }
     .pomo-btn:active { transform: translateY(1px) scale(.98); }
-    /* Su icono tal cual, encima del tomate, con una sombrita que lo separa. */
+    /* Su icono tal cual, encima del tomate plano, sin sombras añadidas. */
     .pomo-btn img {
       position: relative; z-index: 2;
       width: 100%; height: auto; display: block;
-      filter: drop-shadow(0 5px 7px rgba(0,0,0,.36));
       transform-origin: 50% 88%;
       animation: pomi-respirar 5s ease-in-out infinite;
     }
@@ -878,7 +863,8 @@
       display: flex; flex-direction: column;
       background: var(--chat-bg); color: var(--chat-ink);
       border: 1px solid var(--chat-border); border-radius: 26px;
-      box-shadow: 0 24px 54px rgba(0,0,0,.34);
+      /* Sombra suave y difusa, sin mancha cuadrada oscura detrás de Pomi. */
+      box-shadow: 0 14px 34px rgba(0,0,0,.20);
       overflow: hidden;
       opacity: 0; visibility: hidden; pointer-events: none;
       transform: translateY(14px) scale(.97); transform-origin: bottom right;
