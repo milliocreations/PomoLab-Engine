@@ -179,67 +179,76 @@
       --pomi-borde: var(--crema);
       --pomi-sombra: rgba(24, 36, 6, .22);
     }
-    /* Descanso largo: fondo burdeos original #82140E. */
-    /* El logo burdeos de Emilio va tal cual encima; tareas en crema. */
+    /* Descanso largo: colores exactos que dio Emilio. */
+    /* Fondo #7A2E34, tarjeta #8E3B41, secundarios #A2524F. */
+    /* START e iconos en burdeos profundo #6B1F26. */
     body[data-mode="long"] {
-      --bg: var(--burdeos); --card: rgba(254,236,229,.12);
-      --task-panel: rgba(254, 236, 229, .13);
+      --bg: #7a2e34; --card: #8e3b41;
+      --chip: #a2524f; --btn-ink: #6b1f26;
+      --task-panel: #8e3b41;
       --task-ink: var(--crema);
       --task-muted: var(--rosa);
-      /* Campo de añadir en crema, con texto burdeos. */
-      --task-input-bg: var(--crema);
-      --task-input-border: rgba(130, 20, 14, .35);
-      --task-input-ink: var(--burdeos);
-      --task-placeholder: rgba(130, 20, 14, .62);
-      --task-focus: var(--coral);
-      /* Botón + y tarjetas en crema, con texto burdeos. */
-      --task-add-bg: var(--crema);
-      --task-add-ink: var(--burdeos);
+      /* Campo de añadir: burdeos oscuro hundido #692830, texto crema. */
+      --task-input-bg: #692830;
+      --task-input-border: rgba(254, 236, 229, .42);
+      --task-input-ink: var(--crema);
+      --task-placeholder: rgba(254, 236, 229, .72);
+      --task-focus: var(--rosa);
+      /* Botón + secundario #A2524F; tarjetas crema con texto profundo. */
+      --task-add-bg: #a2524f;
+      --task-add-ink: #6b1f26;
       --task-card-bg: var(--crema);
-      --task-card-ink: var(--burdeos);
-      --task-card-muted: rgba(130, 20, 14, .66);
-      --task-check-bg: rgba(130, 20, 14, .12);
+      --task-card-ink: #6b1f26;
+      --task-card-muted: rgba(107, 31, 38, .66);
+      --task-check-bg: rgba(107, 31, 38, .12);
       --task-done-bg: var(--verde);
-      --task-done-ink: var(--burdeos);
+      --task-done-ink: #6b1f26;
       /* La tarea elegida se marca con borde rosa, no verde. */
       --task-selected: var(--rosa);
-      --task-del-hover: rgba(130, 20, 14, .12);
-      /* Chat de Pomi en descanso largo: crema y burdeos original. */
-      /* Cabecera burdeos con texto crema, como en Pomodoro. */
-      --chat-bg: var(--crema); --chat-ink: var(--burdeos);
-      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
-      --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
-      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
-      --chat-border: rgba(130, 20, 14, .24);
-      /* Menú y paneles en descanso largo: fondo crema, texto burdeos. */
-      /* Así el panel se separa de la página burdeos sin rojo vivo. */
+      --task-del-hover: rgba(162, 82, 79, .16);
+      /* Chat de Pomi en largo: crema para leer, cabecera #7A2E34. */
+      --chat-bg: var(--crema); --chat-ink: #6b1f26;
+      --chat-head-bg: #7a2e34; --chat-head-ink: var(--crema);
+      --chat-soft: rgba(107, 31, 38, .08); --chat-accent: #a2524f;
+      --chat-user-bg: #6b1f26; --chat-user-ink: var(--crema);
+      --chat-border: rgba(107, 31, 38, .24);
+      /* Menú y paneles en largo: crema para leer, iconos profundos. */
       --panel: var(--crema);
-      --panel-ink: var(--burdeos);
-      --panel-muted: rgba(130, 20, 14, .62);
-      --panel-soft: rgba(130, 20, 14, .08);
-      --panel-line: rgba(130, 20, 14, .20);
-      --panel-hover: rgba(203, 86, 79, .14);
-      --panel-icon: rgba(203, 86, 79, .16);
-      --panel-accent: var(--burdeos);
+      --panel-ink: #6b1f26;
+      --panel-muted: rgba(107, 31, 38, .62);
+      --panel-soft: rgba(107, 31, 38, .08);
+      --panel-line: rgba(107, 31, 38, .20);
+      --panel-hover: rgba(162, 82, 79, .16);
+      --panel-icon: rgba(162, 82, 79, .18);
+      --panel-accent: #6b1f26;
       --panel-accent-ink: var(--crema);
-      --panel-accent-hover: var(--coral);
+      --panel-accent-hover: #8e3b41;
       --panel-field: var(--crema);
-      --panel-field-ink: var(--burdeos);
-      --panel-focus: var(--coral);
+      --panel-field-ink: #6b1f26;
+      --panel-focus: #a2524f;
       --panel-on: #78a626;
       --panel-active: var(--verde);
       --panel-stat: color-mix(in srgb, var(--rosa) 34%, var(--crema));
-      --panel-stat-ink: var(--coral);
-      --panel-bar: var(--coral);
+      --panel-stat-ink: #8e3b41;
+      --panel-bar: #a2524f;
       --panel-bar-today: #78a626;
-      --panel-avatar-ink: var(--burdeos);
-      --menu-btn-shadow: rgba(0, 0, 0, .38);
-      /* Tomate de Pomi en descanso largo: burdeos, el fondo de la página. */
-      /* Vale para la esquina y para la cabecera del chat: todo unificado. */
-      --pomi-fondo: var(--burdeos);
+      --panel-avatar-ink: #6b1f26;
+      --menu-btn-shadow: rgba(107, 31, 38, .38);
+      /* Tomate de Pomi en largo: #7A2E34, el fondo de la página. */
+      /* Vale para la esquina y para la cabecera del chat. */
+      --pomi-fondo: #7a2e34;
       /* Borde fino crema: separa el tomate del fondo, del mismo color. */
       --pomi-borde: var(--crema);
-      --pomi-sombra: rgba(0, 0, 0, .26);
+      --pomi-sombra: rgba(107, 31, 38, .28);
+    }
+    /* Iconos secundarios en largo: burdeos profundo sobre #A2524F. */
+    body[data-mode="long"] .icon-btn,
+    body[data-mode="long"] .icon-btn:hover { color: #6b1f26; }
+    body[data-mode="long"] .icon-btn.on { color: #6b1f26; }
+    body[data-mode="long"] .icon-btn .badge { background: #6b1f26; }
+    /* El campo de tarea se hunde un poco en su tarjeta. */
+    body[data-mode="long"] .add-task input {
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, .28);
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
