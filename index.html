@@ -63,8 +63,28 @@
       --btn-bg: var(--crema);
       --btn-ink: var(--burdeos);
       --chip: rgba(254, 236, 229, .18);
+      /* Menú y paneles en Pomodoro: ficha crema, texto burdeos, acento coral. */
       --panel: var(--crema);
       --panel-ink: var(--burdeos);
+      --panel-muted: rgba(130, 20, 14, .62);
+      --panel-soft: rgba(130, 20, 14, .08);
+      --panel-line: rgba(130, 20, 14, .20);
+      --panel-hover: rgba(203, 86, 79, .14);
+      --panel-icon: rgba(203, 86, 79, .16);
+      --panel-accent: var(--burdeos);
+      --panel-accent-ink: var(--crema);
+      --panel-accent-hover: #6d100b;
+      --panel-field: #fff8f4;
+      --panel-field-ink: var(--burdeos);
+      --panel-focus: var(--coral);
+      --panel-on: #7d9b4e;
+      --panel-active: var(--verde);
+      --panel-stat: color-mix(in srgb, var(--rosa) 34%, var(--crema));
+      --panel-stat-ink: var(--coral);
+      --panel-bar: var(--coral);
+      --panel-bar-today: #7d9b4e;
+      --panel-avatar-ink: var(--burdeos);
+      --menu-btn-shadow: rgba(130, 20, 14, .38);
       /* Tareas en Pomodoro: panel burdeos suave y tarjetas crema. */
       --task-panel: rgba(130, 20, 14, .20);
       --task-ink: var(--crema);
@@ -90,10 +110,11 @@
       --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .22);
-      /* Tomate de fondo de Pomi en Pomodoro: burdeos plano, destaca sobre el coral. */
-      --pomi-fondo: var(--burdeos);
-      /* Borde fino crema y sombra muy suave: separan el tomate del coral. */
-      --pomi-borde: rgba(254, 236, 229, .75);
+      /* Tomate de fondo de Pomi en Pomodoro: coral, el fondo de la página. */
+      /* No el burdeos de las orejitas: así las orejitas se notan encima. */
+      --pomi-fondo: var(--coral);
+      /* Borde fino crema: separa el tomate coral del fondo coral. */
+      --pomi-borde: var(--crema);
       --pomi-sombra: rgba(60, 6, 4, .22);
     }
 
@@ -129,10 +150,33 @@
       --chat-soft: rgba(120, 166, 38, .14); --chat-accent: #5d821e;
       --chat-user-bg: #435c22; --chat-user-ink: #f2f9e6;
       --chat-border: rgba(67, 92, 34, .32);
-      /* Tomate de Pomi en descanso corto: verde oscuro plano sobre el verde del fondo. */
-      --pomi-fondo: #3c5313;
-      /* Borde fino claro y sombra muy suave: separan el tomate del verde. */
-      --pomi-borde: rgba(242, 249, 230, .75);
+      /* Menú y paneles en descanso corto: verdes y crema, sin burdeos. */
+      --panel: color-mix(in srgb, var(--verde) 20%, var(--crema));
+      --panel-ink: #3c5313;
+      --panel-muted: rgba(60, 83, 19, .70);
+      --panel-soft: rgba(60, 83, 19, .10);
+      --panel-line: rgba(60, 83, 19, .24);
+      --panel-hover: rgba(120, 166, 38, .20);
+      --panel-icon: rgba(120, 166, 38, .24);
+      --panel-accent: #3c5313;
+      --panel-accent-ink: var(--crema);
+      --panel-accent-hover: #2f4214;
+      --panel-field: var(--crema);
+      --panel-field-ink: #3c5313;
+      --panel-focus: #78a626;
+      --panel-on: #5d821e;
+      --panel-active: #78a626;
+      --panel-stat: color-mix(in srgb, var(--verde) 42%, var(--crema));
+      --panel-stat-ink: #435c22;
+      --panel-bar: #78a626;
+      --panel-bar-today: #3c5313;
+      --panel-avatar-ink: #3c5313;
+      --menu-btn-shadow: rgba(60, 83, 19, .38);
+      /* Tomate de Pomi en descanso corto: el verde #78A626 del fondo. */
+      /* No el verde oscuro de las orejitas: así las orejitas se notan. */
+      --pomi-fondo: #78a626;
+      /* Borde fino crema: separa el tomate verde del fondo verde. */
+      --pomi-borde: var(--crema);
       --pomi-sombra: rgba(24, 36, 6, .22);
     }
     /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
@@ -165,10 +209,32 @@
       --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .24);
-      /* Tomate de Pomi en descanso largo: crema plana, para verse sobre el burdeos. */
-      --pomi-fondo: var(--crema);
-      /* Borde fino coral y sombra muy suave: separan el tomate del burdeos. */
-      --pomi-borde: var(--coral);
+      /* Menú y paneles en descanso largo: burdeos, crema y rosa. */
+      --panel: var(--burdeos);
+      --panel-ink: var(--crema);
+      --panel-muted: rgba(255, 184, 180, .88);
+      --panel-soft: rgba(254, 236, 229, .12);
+      --panel-line: rgba(255, 184, 180, .34);
+      --panel-hover: rgba(254, 236, 229, .13);
+      --panel-icon: rgba(255, 184, 180, .22);
+      --panel-accent: var(--crema);
+      --panel-accent-ink: var(--burdeos);
+      --panel-accent-hover: var(--rosa);
+      --panel-field: var(--crema);
+      --panel-field-ink: var(--burdeos);
+      --panel-focus: var(--rosa);
+      --panel-on: var(--verde);
+      --panel-active: var(--rosa);
+      --panel-stat: rgba(255, 184, 180, .18);
+      --panel-stat-ink: var(--rosa);
+      --panel-bar: var(--rosa);
+      --panel-bar-today: var(--verde);
+      --panel-avatar-ink: var(--burdeos);
+      --menu-btn-shadow: rgba(0, 0, 0, .38);
+      /* Tomate de Pomi en descanso largo: burdeos, el fondo de la página. */
+      --pomi-fondo: var(--burdeos);
+      /* Borde fino crema: separa el tomate burdeos del fondo burdeos. */
+      --pomi-borde: var(--crema);
       --pomi-sombra: rgba(0, 0, 0, .26);
     }
 
@@ -228,32 +294,34 @@
       position: relative; width: 60px; height: 60px; border-radius: 50%;
       display: grid; place-items: center;
       background: var(--btn-bg); color: var(--btn-ink);
-      box-shadow: 0 6px 0 rgba(130,20,14,.38);
+      box-shadow: 0 6px 0 var(--menu-btn-shadow);
       transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
     }
-    #menuBtn:hover { transform: translateY(-1px); box-shadow: 0 7px 0 rgba(130,20,14,.38); }
-    #menuBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(130,20,14,.38); }
+    #menuBtn:hover { transform: translateY(-1px); box-shadow: 0 7px 0 var(--menu-btn-shadow); }
+    #menuBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--menu-btn-shadow); }
     /* Al abrirse, el botón se pone verde como la hoja del tomate. */
-    #menuBtn[aria-expanded="true"] { background: var(--verde); color: var(--burdeos); }
+    #menuBtn[aria-expanded="true"] { background: var(--verde); color: var(--panel-avatar-ink); }
     #menuBtn > svg { width: 27px; height: 27px; }
     /* Flechita que avisa de que el menú se despliega. */
     #menuBtn .chevron {
       position: absolute; right: -3px; bottom: -3px;
       width: 24px; height: 24px; border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--verde); color: var(--burdeos);
+      background: var(--verde); color: var(--panel-avatar-ink);
       border: 3px solid var(--bg);
       transition: transform .2s ease, border-color .6s ease;
     }
     #menuBtn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
     #menuBtn .chevron svg { width: 12px; height: 12px; }
 
-    /* Menú desplegable: una ficha crema que cuelga del botón redondo. */
+    /* Menú desplegable: ficha con los colores del modo, cuelga del botón. */
     .dropdown {
       position: absolute; top: calc(100% + 16px); right: 0; z-index: 60;
       width: 282px; max-width: calc(100vw - 28px);
       background: var(--panel); color: var(--panel-ink);
+      border: 2px solid var(--panel-line);
       border-radius: 24px; padding: 10px;
+      transition: background-color .6s ease, color .6s ease, border-color .6s ease;
       box-shadow: 0 22px 50px rgba(0,0,0,.32);
       transform-origin: top right;
       display: none;
@@ -266,29 +334,29 @@
       padding: 8px 10px; border-radius: 16px; text-align: left;
       font-size: 1rem; font-weight: 600; color: var(--panel-ink);
     }
-    .dropdown button:hover { background: rgba(203,86,79,.14); }
-    /* Cada icono va en su pastilla coral suave. */
+    .dropdown button:hover { background: var(--panel-hover); }
+    /* Cada icono va en su pastilla suave del modo. */
     .dropdown svg {
       width: 36px; height: 36px; flex: none; padding: 8px;
-      border-radius: 12px; background: rgba(203,86,79,.16);
+      border-radius: 12px; background: var(--panel-icon);
     }
-    /* Iniciar sesión destaca arriba del menú, en burdeos. */
+    /* Iniciar sesión destaca arriba del menú, con el acento del modo. */
     .dropdown button.signin-item {
-      background: var(--burdeos); color: var(--crema); font-weight: 700;
+      background: var(--panel-accent); color: var(--panel-accent-ink); font-weight: 700;
       margin-bottom: 8px; padding: 10px;
     }
-    .dropdown button.signin-item:hover { background: #6d100b; }
-    .dropdown button.signin-item svg { background: rgba(254,236,229,.18); }
-    .dropdown .sep { border-top: 2px dashed rgba(130,20,14,.18); margin: 8px 10px; }
+    .dropdown button.signin-item:hover { background: var(--panel-accent-hover); }
+    .dropdown button.signin-item svg { background: var(--panel-icon); }
+    .dropdown .sep { border-top: 2px dashed var(--panel-line); margin: 8px 10px; }
     /* Con sesión, el menú muestra tu foto y tu nombre en vez del icono. */
     .dropdown button.signin-item .avatar {
       width: 36px; height: 36px; flex: none; border-radius: 50%;
-      object-fit: cover; background: rgba(254,236,229,.18);
+      object-fit: cover; background: var(--panel-icon);
     }
     .dropdown button.signin-item .avatar-inicial {
       width: 36px; height: 36px; flex: none; border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--verde); color: var(--burdeos); font-weight: 800;
+      background: var(--verde); color: var(--panel-avatar-ink); font-weight: 800;
     }
     .dropdown button.signin-item .signin-label {
       min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -298,25 +366,25 @@
     .cuenta-fila { display: flex; align-items: center; gap: 14px; margin-top: 8px; min-width: 0; }
     .cuenta-fila .avatar {
       width: 56px; height: 56px; flex: none; border-radius: 50%;
-      object-fit: cover; background: rgba(130,20,14,.10);
+      object-fit: cover; background: var(--panel-soft);
     }
     .cuenta-fila .avatar-inicial {
       width: 56px; height: 56px; flex: none; border-radius: 50%;
       display: grid; place-items: center;
-      background: var(--verde); color: var(--burdeos);
+      background: var(--verde); color: var(--panel-avatar-ink);
       font-size: 1.4rem; font-weight: 800;
     }
     .cuenta-nombre { font-weight: 800; font-size: 1.12rem; overflow-wrap: anywhere; }
-    .cuenta-correo { color: rgba(130,20,14,.66); font-weight: 600; overflow-wrap: anywhere; }
+    .cuenta-correo { color: var(--panel-muted); font-weight: 600; overflow-wrap: anywhere; }
     /* Estado de la sincronización con Drive, con su puntito. */
-    .sync-estado { margin: 18px 0 0; font-weight: 700; color: rgba(130,20,14,.72); }
-    .sync-estado .punto { color: var(--coral); margin-right: 7px; }
-    .sync-estado[data-estado="sincronizado"] .punto { color: #7d9b4e; }
+    .sync-estado { margin: 18px 0 0; font-weight: 700; color: var(--panel-muted); }
+    .sync-estado .punto { color: var(--panel-focus); margin-right: 7px; }
+    .sync-estado[data-estado="sincronizado"] .punto { color: var(--panel-on); }
     /* Botón de Google: blanco, con su G de colores. */
     .google-btn {
       width: 100%; margin-top: 20px; min-height: 56px; padding: 10px 16px;
       border-radius: 16px; background: #fff; color: #3c4043;
-      border: 2px solid rgba(130,20,14,.18);
+      border: 2px solid var(--panel-line);
       font-size: 1.05rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 12px;
     }
@@ -325,10 +393,10 @@
     /* Cerrar sesión: discreto, con borde. */
     .signout-btn {
       width: 100%; margin-top: 14px; min-height: 52px; border-radius: 16px;
-      border: 2px solid rgba(130,20,14,.25); color: var(--burdeos);
+      border: 2px solid var(--panel-line); color: var(--panel-ink);
       font-weight: 800; font-size: 1rem; background: transparent;
     }
-    .signout-btn:hover { background: rgba(203,86,79,.12); }
+    .signout-btn:hover { background: var(--panel-hover); }
 
     /* Zona principal: temporizador y tareas al costado. */
     main {
@@ -509,15 +577,17 @@
     .overlay.open { display: flex; }
     .sheet {
       background: var(--panel); color: var(--panel-ink);
+      border: 2px solid var(--panel-line);
       width: min(460px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto;
       border-radius: 26px; padding: 26px 26px 30px;
+      transition: background-color .6s ease, color .6s ease, border-color .6s ease;
       box-shadow: 0 30px 70px rgba(0,0,0,.4);
     }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .sheet h2 { margin: 0; font-size: 1.5rem; }
     .sheet .close {
       width: 40px; height: 40px; border-radius: 50%; flex: none;
-      display: grid; place-items: center; background: rgba(130,20,14,.10); color: var(--panel-ink);
+      display: grid; place-items: center; background: var(--panel-soft); color: var(--panel-ink);
     }
     .sheet .close svg { width: 18px; height: 18px; }
     .sheet p { line-height: 1.55; font-size: 1.02rem; }
@@ -526,20 +596,20 @@
     /* Filas de ajuste con interruptor de encendido y apagado. */
     .row {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 15px 2px; border-bottom: 1px solid rgba(130,20,14,.12);
+      padding: 15px 2px; border-bottom: 1px solid var(--panel-soft);
       font-weight: 600; font-size: 1.05rem;
     }
     .row:last-child { border-bottom: none; }
     .switch {
       width: 58px; height: 34px; flex: none; border-radius: 99px; min-height: 34px;
-      background: rgba(130,20,14,.22); position: relative; transition: background-color .2s ease;
+      background: var(--panel-line); position: relative; transition: background-color .2s ease;
     }
     .switch::after {
       content: ""; position: absolute; top: 4px; left: 4px;
       width: 26px; height: 26px; border-radius: 50%; background: var(--crema);
       transition: left .2s ease; box-shadow: 0 2px 6px rgba(0,0,0,.25);
     }
-    .switch[aria-checked="true"] { background: #7d9b4e; }
+    .switch[aria-checked="true"] { background: var(--panel-on); }
     .switch[aria-checked="true"]::after { left: 28px; }
 
     /* Campos de minutos para personalizar el temporizador. */
@@ -547,15 +617,15 @@
     .mins label { font-weight: 700; font-size: .92rem; display: block; }
     .mins input {
       width: 100%; margin-top: 7px; min-height: 52px; text-align: center;
-      font-size: 1.3rem; font-weight: 800; color: var(--panel-ink);
-      border: 2px solid rgba(130,20,14,.25); border-radius: 14px; background: #fff8f4; outline: none;
+      font-size: 1.3rem; font-weight: 800; color: var(--panel-field-ink);
+      border: 2px solid var(--panel-line); border-radius: 14px; background: var(--panel-field); outline: none;
     }
-    .mins input:focus { border-color: var(--coral); }
+    .mins input:focus { border-color: var(--panel-focus); }
 
     /* Botón grande dentro de los paneles. */
     .sheet .cta {
       width: 100%; margin-top: 22px; min-height: 54px; border-radius: 16px;
-      background: var(--burdeos); color: var(--crema);
+      background: var(--panel-accent); color: var(--panel-accent-ink);
       font-size: 1.05rem; font-weight: 800; letter-spacing: 1px;
     }
 
@@ -566,11 +636,11 @@
       border: 3px solid transparent; font-weight: 800; font-size: 1rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     }
-    .choice.active { border-color: var(--verde); }
-    .choice.lang { min-height: 60px; background: rgba(130,20,14,.08); color: var(--panel-ink); font-size: 1.15rem; }
+    .choice.active { border-color: var(--panel-active); }
+    .choice.lang { min-height: 60px; background: var(--panel-soft); color: var(--panel-ink); font-size: 1.15rem; }
 
     /* Opciones de fuente del reloj, con su muestra de números. */
-    .choice.font-choice { background: rgba(130,20,14,.08); color: var(--panel-ink); }
+    .choice.font-choice { background: var(--panel-soft); color: var(--panel-ink); }
     .choice .font-preview { font-size: 1.55rem; line-height: 1; font-weight: 400; }
     .choice .font-name { font-size: .8rem; font-weight: 700; opacity: .75; }
     /* Título pequeño encima de las fuentes. */
@@ -582,30 +652,30 @@
     /* Pestañas del seguimiento: Resumen y Detalle. */
     .seg-tabs {
       display: flex; gap: 4px; margin-top: 18px; padding: 4px;
-      background: rgba(130,20,14,.08); border-radius: 16px;
+      background: var(--panel-soft); border-radius: 16px;
     }
     .seg-tabs button {
       flex: 1; min-height: 46px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      font-size: 1rem; font-weight: 700; color: rgba(130,20,14,.62);
+      font-size: 1rem; font-weight: 700; color: var(--panel-muted);
       transition: background-color .2s ease, color .2s ease;
     }
     .seg-tabs button svg { width: 19px; height: 19px; }
-    /* La pestaña elegida va en burdeos, como identidad propia. */
-    .seg-tabs button.active { background: var(--burdeos); color: var(--crema); }
+    /* La pestaña elegida va con el acento del modo. */
+    .seg-tabs button.active { background: var(--panel-accent); color: var(--panel-accent-ink); }
 
     /* Título corto de cada bloque del seguimiento. */
     .seg-title { margin: 26px 0 0; font-size: 1.12rem; font-weight: 800; }
 
-    /* Tarjetas de actividad: rosa suave con icono coral. */
+    /* Tarjetas de actividad: suave del modo, con su icono de acento. */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
     .stats .box {
-      background: color-mix(in srgb, var(--rosa) 34%, var(--crema));
+      background: var(--panel-stat);
       border-radius: 18px; padding: 16px 14px;
     }
-    .stats .box svg { width: 26px; height: 26px; color: var(--coral); display: block; }
+    .stats .box svg { width: 26px; height: 26px; color: var(--panel-stat-ink); display: block; }
     .stats .big { margin-top: 10px; font-size: clamp(1.55rem, 5vw, 2.1rem); font-weight: 800; line-height: 1; text-align: right; }
-    .stats .lbl { margin-top: 6px; font-size: .88rem; font-weight: 700; color: var(--coral); text-align: right; }
+    .stats .lbl { margin-top: 6px; font-size: .88rem; font-weight: 700; color: var(--panel-stat-ink); text-align: right; }
 
     /* Fila de la gráfica: título a un lado y controles al otro. */
     .chart-head {
@@ -616,20 +686,20 @@
     .chart-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     /* Selector de periodo: Semana o Mes. */
-    .seg-period { display: flex; gap: 3px; padding: 3px; background: rgba(130,20,14,.08); border-radius: 999px; }
+    .seg-period { display: flex; gap: 3px; padding: 3px; background: var(--panel-soft); border-radius: 999px; }
     .seg-period button {
       min-height: 36px; padding: 6px 16px; border-radius: 999px;
-      font-size: .92rem; font-weight: 700; color: rgba(130,20,14,.62);
+      font-size: .92rem; font-weight: 700; color: var(--panel-muted);
       transition: background-color .2s ease, color .2s ease;
     }
-    .seg-period button.active { background: #fff8f4; color: var(--burdeos); box-shadow: 0 2px 8px rgba(130,20,14,.16); }
+    .seg-period button.active { background: var(--panel-field); color: var(--panel-field-ink); box-shadow: 0 2px 8px rgba(0,0,0,.16); }
 
     /* Flechas y nombre del periodo que se está mirando. */
     .seg-nav { display: flex; align-items: center; gap: 4px; }
     .seg-nav button {
       width: 36px; height: 36px; min-height: 36px; border-radius: 50%;
-      display: grid; place-items: center; color: var(--burdeos);
-      background: rgba(130,20,14,.08);
+      display: grid; place-items: center; color: var(--panel-ink);
+      background: var(--panel-soft);
     }
     .seg-nav button svg { width: 17px; height: 17px; }
     .seg-nav button:disabled { opacity: .30; cursor: default; }
@@ -643,22 +713,22 @@
     .chart.month { gap: 3px; }
     /* Cada columna: valor arriba, barra en medio y día abajo. */
     .chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-    .chart-val { height: 20px; font-size: .74rem; font-weight: 800; color: var(--burdeos); white-space: nowrap; }
+    .chart-val { height: 20px; font-size: .74rem; font-weight: 800; color: var(--panel-ink); white-space: nowrap; }
     /* Carril suave detrás de cada barra, también cuando vale cero. */
     .chart-track {
       flex: 1; width: 100%; max-width: 38px;
       display: flex; align-items: flex-end; justify-content: center;
-      background: rgba(130,20,14,.06); border-radius: 8px 8px 4px 4px;
+      background: var(--panel-soft); border-radius: 8px 8px 4px 4px;
     }
     .chart.month .chart-track { max-width: 16px; border-radius: 5px 5px 3px 3px; }
-    /* Barra coral; la de hoy va en verde, como la hoja del tomate. */
-    .chart-bar { width: 100%; min-height: 3px; background: var(--coral); border-radius: 8px 8px 4px 4px; transition: height .4s ease; }
+    /* Barra del modo; la de hoy va con el color de hoy del modo. */
+    .chart-bar { width: 100%; min-height: 3px; background: var(--panel-bar); border-radius: 8px 8px 4px 4px; transition: height .4s ease; }
     .chart.month .chart-bar { border-radius: 5px 5px 3px 3px; }
-    .chart-bar.today { background: #7d9b4e; }
-    .chart-lbl { height: 22px; padding-top: 5px; font-size: .8rem; font-weight: 700; color: rgba(130,20,14,.60); text-transform: capitalize; }
+    .chart-bar.today { background: var(--panel-bar-today); }
+    .chart-lbl { height: 22px; padding-top: 5px; font-size: .8rem; font-weight: 700; color: var(--panel-muted); text-transform: capitalize; }
 
     /* Aviso corto cuando aún no hay pomodoros. */
-    .seg-empty { margin: 16px 0 0; text-align: center; font-weight: 600; color: rgba(130,20,14,.62); }
+    .seg-empty { margin: 16px 0 0; text-align: center; font-weight: 600; color: var(--panel-muted); }
 
     /* Detalle por tarea: nombre a la izquierda y tiempo a la derecha. */
     .detail-head, .detail-row, .detail-total {
@@ -666,12 +736,12 @@
     }
     .detail-head {
       margin-top: 22px; padding-bottom: 8px;
-      font-size: .85rem; font-weight: 800; color: rgba(130,20,14,.55);
-      border-bottom: 2px dashed rgba(130,20,14,.18);
+      font-size: .85rem; font-weight: 800; color: var(--panel-muted);
+      border-bottom: 2px dashed var(--panel-line);
     }
-    .detail-row { padding: 13px 2px; border-bottom: 1px solid rgba(130,20,14,.10); }
+    .detail-row { padding: 13px 2px; border-bottom: 1px solid var(--panel-soft); }
     .detail-row .name { font-weight: 700; overflow-wrap: anywhere; }
-    .detail-row .pomos { margin-left: 8px; font-size: .88rem; font-weight: 700; color: rgba(130,20,14,.55); white-space: nowrap; }
+    .detail-row .pomos { margin-left: 8px; font-size: .88rem; font-weight: 700; color: var(--panel-muted); white-space: nowrap; }
     .detail-row .time, .detail-total .time { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
     /* Fila de total al final del detalle. */
     .detail-total { padding: 15px 2px 2px; font-size: 1.08rem; font-weight: 800; }
@@ -693,7 +763,7 @@
     .step { display: flex; gap: 14px; align-items: flex-start; }
     .step .n {
       width: 36px; height: 36px; flex: none; border-radius: 50%;
-      background: var(--coral); color: var(--crema);
+      background: var(--panel-accent); color: var(--panel-accent-ink);
       display: grid; place-items: center; font-weight: 800; font-size: 1.05rem;
     }
     .step p { margin: 5px 0 0; }
@@ -702,7 +772,7 @@
     .toast {
       position: fixed; left: 50%; bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       transform: translate(-50%, 16px); z-index: 90;
-      background: var(--burdeos); color: var(--crema);
+      background: var(--panel-accent); color: var(--panel-accent-ink);
       padding: 11px 20px; border-radius: 999px; font-weight: 700;
       opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
       max-width: calc(100vw - 32px); text-align: center;
@@ -819,7 +889,7 @@
       transition: transform .18s ease;
     }
     /* Forma sencilla de tomate: redondeada, más ancha que alta. */
-    /* Color plano y sólido según la pantalla: burdeos, verde oscuro o crema. */
+    /* Color plano y sólido: el fondo de página de cada modo (coral, verde o burdeos). */
     /* Sin luces ni degradados: solo un borde fino y una sombra muy suave */
     /* que sigue la forma redondeada del tomate, sin caja cuadrada detrás. */
     .pomo-btn::before {
