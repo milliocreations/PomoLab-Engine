@@ -102,9 +102,10 @@
       --task-selected: var(--verde);
       --task-del-hover: rgba(203, 86, 79, .18);
       /* Chat de Pomi en Pomodoro: crema, burdeos y coral. */
-      /* Cabecera y tus mensajes en burdeos original, texto crema. */
+      /* Cabecera coral plana, como el fondo de la página, texto crema. */
+      /* Tus mensajes siguen en burdeos original, texto crema. */
       --chat-bg: var(--crema); --chat-ink: var(--burdeos);
-      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-head-bg: var(--coral); --chat-head-ink: var(--crema);
       --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .22);
@@ -142,9 +143,10 @@
       --task-selected: var(--verde);
       --task-del-hover: rgba(60, 83, 19, .13);
       /* Chat de Pomi en descanso corto: crema y verde oscuro. */
+      /* Cabecera verde plana #78A626, como el fondo, texto crema. */
       --chat-bg: var(--crema);
       --chat-ink: #3c5313;
-      --chat-head-bg: #3c5313; --chat-head-ink: var(--crema);
+      --chat-head-bg: #78a626; --chat-head-ink: var(--crema);
       --chat-soft: rgba(120, 166, 38, .14); --chat-accent: #78a626;
       --chat-user-bg: #3c5313; --chat-user-ink: var(--crema);
       --chat-border: rgba(60, 83, 19, .32);
@@ -177,40 +179,51 @@
       --pomi-borde: var(--crema);
       --pomi-sombra: rgba(24, 36, 6, .22);
     }
-    /* Descanso largo: colores exactos que dio Emilio. */
-    /* Fondo #7A2E34, tarjeta #8E3B41, secundarios #A2524F. */
-    /* START e iconos en burdeos profundo #6B1F26. */
+    /* Descanso largo: como estaba en vivo, sin cambios. */
+    /* Fondo #7A2E34, tarjeta #8E3B41 y secundarios #A2524F. */
     body[data-mode="long"] {
-      --bg: #7a2e34; --card: #8e3b41;
-      --chip: #a2524f; --btn-ink: #6b1f26;
+      --bg: #7a2e34;
+      /* Tarjeta del reloj y panel de tareas en #8E3B41. */
+      --card: #8e3b41;
+      --ink: var(--crema);
+      --muted: rgba(254, 236, 229, .75);
+      /* START crema, con texto burdeos profundo #6B1F26. */
+      --btn-bg: var(--crema);
+      --btn-ink: #6b1f26;
+      /* Botones secundarios en #A2524F. */
+      --chip: #a2524f;
+      /* Panel de tareas #8E3B41, título y textos en crema. */
       --task-panel: #8e3b41;
       --task-ink: var(--crema);
-      --task-muted: var(--rosa);
-      /* Campo de añadir: burdeos oscuro hundido #692830, texto crema. */
+      --task-muted: rgba(254, 236, 229, .82);
+      /* Campo de añadir: burdeos oscuro hundido #692830. */
+      /* Ese oscuro le da la profundidad que le gustó a Emilio. */
       --task-input-bg: #692830;
-      --task-input-border: rgba(254, 236, 229, .42);
+      --task-input-border: rgba(254, 236, 229, .50);
       --task-input-ink: var(--crema);
-      --task-placeholder: rgba(254, 236, 229, .72);
+      --task-placeholder: rgba(254, 236, 229, .78);
       --task-focus: var(--rosa);
-      /* Botón + secundario #A2524F; tarjetas crema con texto profundo. */
+      /* Botón + en el secundario #A2524F; tarjetas crema, texto burdeos. */
       --task-add-bg: #a2524f;
       --task-add-ink: #6b1f26;
       --task-card-bg: var(--crema);
-      --task-card-ink: #6b1f26;
-      --task-card-muted: rgba(107, 31, 38, .66);
-      --task-check-bg: rgba(107, 31, 38, .12);
+      --task-card-ink: var(--burdeos);
+      --task-card-muted: rgba(130, 20, 14, .66);
+      --task-check-bg: rgba(130, 20, 14, .12);
       --task-done-bg: var(--verde);
-      --task-done-ink: #6b1f26;
-      /* La tarea elegida se marca con borde rosa, no verde. */
+      --task-done-ink: var(--burdeos);
+      /* La tarea elegida se marca con borde rosa. */
       --task-selected: var(--rosa);
-      --task-del-hover: rgba(162, 82, 79, .16);
-      /* Chat de Pomi en largo: crema para leer, cabecera #7A2E34. */
-      --chat-bg: var(--crema); --chat-ink: #6b1f26;
-      --chat-head-bg: #7a2e34; --chat-head-ink: var(--crema);
-      --chat-soft: rgba(107, 31, 38, .08); --chat-accent: #a2524f;
-      --chat-user-bg: #6b1f26; --chat-user-ink: var(--crema);
-      --chat-border: rgba(107, 31, 38, .24);
-      /* Menú y paneles en largo: crema para leer, iconos profundos. */
+      --task-del-hover: rgba(203, 86, 79, .18);
+      /* Chat de Pomi en largo: cuerpo claro crema, como estaba. */
+      /* Cabecera burdeos original, con su tomate detrás del icono: */
+      /* en largo no va la cabecera simple de coral y verde. */
+      --chat-bg: var(--crema); --chat-ink: var(--burdeos);
+      --chat-head-bg: var(--burdeos); --chat-head-ink: var(--crema);
+      --chat-soft: rgba(130, 20, 14, .08); --chat-accent: var(--coral);
+      --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
+      --chat-border: rgba(130, 20, 14, .22);
+      /* Menú y paneles en largo: ficha crema, texto burdeos profundo. */
       --panel: var(--crema);
       --panel-ink: #6b1f26;
       --panel-muted: rgba(107, 31, 38, .62);
@@ -220,33 +233,51 @@
       --panel-icon: rgba(162, 82, 79, .18);
       --panel-accent: #6b1f26;
       --panel-accent-ink: var(--crema);
-      --panel-accent-hover: #8e3b41;
+      --panel-accent-hover: #a2524f;
       --panel-field: var(--crema);
       --panel-field-ink: #6b1f26;
       --panel-focus: #a2524f;
       --panel-on: #78a626;
-      --panel-active: var(--verde);
+      --panel-active: var(--rosa);
       --panel-stat: color-mix(in srgb, var(--rosa) 34%, var(--crema));
-      --panel-stat-ink: #8e3b41;
+      --panel-stat-ink: #a2524f;
       --panel-bar: #a2524f;
       --panel-bar-today: #78a626;
       --panel-avatar-ink: #6b1f26;
-      --menu-btn-shadow: rgba(107, 31, 38, .38);
-      /* Tomate de Pomi en largo: #7A2E34, el fondo de la página. */
-      /* Vale para la esquina y para la cabecera del chat. */
+      --menu-btn-shadow: rgba(0, 0, 0, .35);
+      /* Tomate de Pomi en largo: #7A2E34, el fondo de la página, */
+      /* con el icono original encima, como estaba. */
       --pomi-fondo: #7a2e34;
-      /* Borde fino crema: separa el tomate del fondo, del mismo color. */
+      /* Borde fino crema: separa el tomate del fondo igual. */
       --pomi-borde: var(--crema);
-      --pomi-sombra: rgba(107, 31, 38, .28);
+      --pomi-sombra: rgba(0, 0, 0, .28);
     }
-    /* Iconos secundarios en largo: burdeos profundo sobre #A2524F. */
-    body[data-mode="long"] .icon-btn,
-    body[data-mode="long"] .icon-btn:hover { color: #6b1f26; }
-    body[data-mode="long"] .icon-btn.on { color: #6b1f26; }
+    /* Iconos secundarios en largo: burdeos profundo #6B1F26 */
+    /* sobre el #A2524F de los botones secundarios. */
+    body[data-mode="long"] .icon-btn { color: #6b1f26; }
+    body[data-mode="long"] .icon-btn:hover { color: var(--crema); }
+    /* Bucle encendido: verde con icono burdeos, como en Pomodoro. */
+    body[data-mode="long"] .icon-btn.on { color: var(--burdeos); background: var(--verde); }
     body[data-mode="long"] .icon-btn .badge { background: #6b1f26; }
-    /* El campo de tarea se hunde un poco en su tarjeta. */
+    /* El campo de tarea se hunde un poco en su panel. */
     body[data-mode="long"] .add-task input {
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, .28);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, .35);
+    }
+    /* Cabecera del chat en largo, como estaba: el icono va sobre */
+    /* su tomate, igual que el asistente animado de la esquina. */
+    /* En coral y verde la cabecera es simple, sin tomate detrás. */
+    body[data-mode="long"] .pomo-chat-avatar {
+      position: relative; isolation: isolate; padding: 10px 4px 4px;
+    }
+    body[data-mode="long"] .pomo-chat-avatar::before {
+      content: ""; position: absolute; z-index: 0;
+      inset: 0 -2px -2px;
+      background: var(--pomi-fondo);
+      border: 2px solid var(--pomi-borde);
+      border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
+    }
+    body[data-mode="long"] .pomo-chat-avatar img {
+      position: relative; z-index: 1;
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
@@ -978,36 +1009,27 @@
     }
     .pomo-chat.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
     .pomo-chat button:focus-visible { outline-color: var(--chat-accent); }
-    /* Cabecera del chat con el color del modo y Pomi en pequeño. */
+    /* Cabecera simple del chat en coral y verde: fondo plano del */
+    /* modo (coral en Pomodoro, verde #78A626 en corto), el icono */
+    /* tal cual sin tomate detrás y solo «Pomi» en crema. */
+    /* En largo la cabecera queda como estaba, con su tomate. */
     .pomo-chat-head {
-      flex: none; display: flex; align-items: center; gap: 12px;
-      padding: 13px 12px 11px 18px;
+      flex: none; display: flex; align-items: center; gap: 14px;
+      padding: 12px 12px 12px 18px;
       background: var(--chat-head-bg); color: var(--chat-head-ink);
       transition: background-color .6s ease, color .6s ease;
     }
-    /* Pomi en pequeño sobre el mismo tomate que el asistente de la esquina: */
-    /* forma plana con el color de fondo de página de cada modo */
-    /* (coral en Pomodoro, verde #78A626 en corto, burdeos en largo) */
-    /* y borde fino crema, con su icono tal cual encima. */
+    /* Icono de Pomi tal cual, sin tomate ni placa detrás. */
+    /* El asistente animado de la esquina sí conserva su tomate. */
     .pomo-chat-avatar {
-      position: relative; isolation: isolate;
-      width: 62px; flex: none; display: block;
-    }
-    .pomo-chat-avatar::before {
-      content: ""; position: absolute; z-index: 0;
-      inset: -8px -4px -4px;
-      background: var(--pomi-fondo);
-      border: 2px solid var(--pomi-borde);
-      border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
-      transition: background-color .6s ease, border-color .6s ease;
+      width: 76px; flex: none; display: block;
     }
     .pomo-chat-avatar img {
-      position: relative; z-index: 2;
       width: 100%; height: auto; display: block;
       background: transparent;
     }
     .pomo-chat-titulo { flex: 1; min-width: 0; }
-    .pomo-chat-titulo h2 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
+    .pomo-chat-titulo h2 { margin: 0; font-size: 1.35rem; line-height: 1.15; }
     /* Cerrar el chat, en su esquina. */
     .pomo-cerrar {
       width: 38px; height: 38px; min-height: 38px; border-radius: 50%; flex: none;
@@ -1259,7 +1281,7 @@
     <!-- Tarjeta de chat flotante, junto a la esquina de Pomi. -->
     <section class="pomo-chat" id="pomoChat" role="dialog" aria-modal="false"
              aria-label="Pomi, tu asistente" aria-hidden="true" tabindex="-1">
-      <!-- Cabecera con Pomi en pequeño, sobre su tomate, y la equis. -->
+      <!-- Cabecera simple: icono tal cual, «Pomi» en crema y la equis. -->
       <div class="pomo-chat-head">
         <span class="pomo-chat-avatar"><img id="pomoChatImg" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K" alt="" /></span>
         <div class="pomo-chat-titulo">
