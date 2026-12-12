@@ -90,6 +90,8 @@
       --chat-soft: rgba(203, 86, 79, .14); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .22);
+      /* Tomate de fondo de Pomi en Pomodoro: burdeos, destaca sobre el coral. */
+      --pomi-fondo: var(--burdeos);
     }
 
     /* Un solo aspecto: siempre el coral de Emilio; solo el modo tiñe el fondo. */
@@ -124,6 +126,8 @@
       --chat-soft: rgba(120, 166, 38, .20); --chat-accent: #5d821e;
       --chat-user-bg: #435c22; --chat-user-ink: #f2f9e6;
       --chat-border: rgba(67, 92, 34, .32);
+      /* Tomate de Pomi en descanso corto: verde oscuro sobre el verde del fondo. */
+      --pomi-fondo: #3c5313;
     }
     /* Descanso largo: fondo burdeos #82140E, a juego con su logo; tareas en crema. */
     body[data-mode="long"] {
@@ -155,6 +159,8 @@
       --chat-soft: rgba(255, 184, 180, .48); --chat-accent: var(--coral);
       --chat-user-bg: var(--burdeos); --chat-user-ink: var(--crema);
       --chat-border: rgba(130, 20, 14, .24);
+      /* Tomate de Pomi en descanso largo: crema, para verse sobre el burdeos. */
+      --pomi-fondo: var(--crema);
     }
 
     /* Base de la página: sin márgenes y con el color de fondo. */
@@ -785,7 +791,7 @@
     /* Con el chat abierto, la página de detrás no se mueve. */
     body.pomi-abierto { overflow: hidden; }
 
-    /* Pomi, el asistente: él mismo, sin placa, en la esquina inferior derecha. */
+    /* Pomi, el asistente: en la esquina inferior derecha, sobre su tomate. */
     /* Margen seguro para que nunca quede cortado por el borde. */
     .pomo-asistente {
       position: fixed; z-index: 85;
@@ -796,19 +802,43 @@
       /* El hueco invisible del chat cerrado no bloquea toques a la página. */
       pointer-events: none;
     }
-    /* Botón transparente: solo se ve Pomi, con personalidad. */
+    /* Botón de Pomi: detrás va su tomate, para que no se pierda en el fondo. */
     .pomo-btn {
+      position: relative; isolation: isolate;
       width: 108px; flex: none; padding: 0; pointer-events: auto;
       border-radius: 36px; background: transparent;
       transition: transform .18s ease;
     }
+    /* Forma sencilla de tomate: redondeada, más ancha que alta, con sombra suave. */
+    /* Su color cambia con la pantalla: burdeos, verde oscuro o crema. */
+    .pomo-btn::before {
+      content: ""; position: absolute; z-index: 0;
+      inset: -13px -5px -6px;
+      background: var(--pomi-fondo);
+      border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
+      box-shadow: 0 12px 24px rgba(0,0,0,.30),
+        inset 0 -10px 16px rgba(0,0,0,.18),
+        inset 0 7px 12px rgba(255,255,255,.16);
+      transition: background-color .6s ease;
+    }
+    /* Luz suave en el centro y brillo arriba: se le ven los ojos y parece tomate. */
+    .pomo-btn::after {
+      content: ""; position: absolute; z-index: 1;
+      inset: -13px -5px -6px;
+      background:
+        radial-gradient(ellipse 34% 22% at 30% 20%, rgba(254,236,229,.28), rgba(254,236,229,0) 70%),
+        radial-gradient(ellipse 74% 60% at 50% 70%, rgba(254,236,229,.36), rgba(254,236,229,0) 68%);
+      border-radius: 50% 50% 50% 50% / 57% 57% 43% 43%;
+      pointer-events: none;
+    }
     /* Al pasar por encima se asoma un pelín, como saludando. */
     .pomo-btn:hover { transform: translateY(-3px) rotate(-1deg); }
     .pomo-btn:active { transform: translateY(1px) scale(.98); }
-    /* Su icono tal cual, con una sombrita suave que le da cuerpo. */
+    /* Su icono tal cual, encima del tomate, con una sombrita que lo separa. */
     .pomo-btn img {
+      position: relative; z-index: 2;
       width: 100%; height: auto; display: block;
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,.30));
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
       transform-origin: 50% 88%;
       animation: pomi-respirar 5s ease-in-out infinite;
     }
@@ -1137,7 +1167,7 @@
         <button class="pomo-accion" id="pomoEmpezar" type="button" hidden>Empezar Pomodoro</button>
       </div>
     </section>
-    <!-- Pomi tal cual, sin placa: su icono cambia con el modo. -->
+    <!-- Pomi tal cual, sobre su tomate de fondo: ambos cambian con el modo. -->
     <button class="pomo-btn" id="pomoBtn" type="button"
             aria-label="Pomi, tu asistente" aria-expanded="false" aria-controls="pomoChat">
       <img id="pomoImg" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNy4xLjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTUFJTiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAxMDI0IDc0MS40IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxMDI0IDc0MS40OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+DQo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPg0KCS5zdDB7ZmlsbDojRkZCOEI0O30NCgkuc3Qxe2ZpbGw6IzgyMTQwRTt9DQoJLnN0MntmaWxsOiNCQ0UxN0E7fQ0KPC9zdHlsZT4NCjxnIGlkPSJQb21vQm90Ij4NCgk8Zz4NCgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTcxNyw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUM3NzAuMSw2NjAuOSw3NDYuMyw2NDIuNyw3MTcsNjQyLjd6Ii8+DQoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zMDQuNCw2NDIuN2MtMjkuMywwLTUzLjEsMTguMi01My4xLDQwLjVjMCwyMi40LDIzLjgsNDAuNSw1My4xLDQwLjVjMjkuMywwLDUzLjEtMTguMiw1My4xLTQwLjUNCgkJCUMzNTcuNSw2NjAuOSwzMzMuNyw2NDIuNywzMDQuNCw2NDIuN3oiLz4NCgk8L2c+DQoJPGc+DQoJCTxwYXRoIGQ9Ik03MDIsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDNzQ4LjYsNTYyLjEsNzI3LjcsNTQxLjIsNzAyLDU0MS4yeiIvPg0KCQk8cGF0aCBkPSJNMzE5LjUsNTQxLjJjLTI1LjcsMC00Ni42LDIwLjktNDYuNiw0Ni42YzAsMjUuNywyMC45LDQ2LjYsNDYuNiw0Ni42YzI1LjcsMCw0Ni42LTIwLjksNDYuNi00Ni42DQoJCQlDMzY2LjEsNTYyLjEsMzQ1LjIsNTQxLjIsMzE5LjUsNTQxLjJ6Ii8+DQoJCTxwYXRoIGQ9Ik01NTkuMyw2MTJjLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDE5LjQtMTguMSwzNS4yLTQwLjIsMzUuMmMtMjIuMiwwLTQwLjMtMTUuOC00MC4zLTM1LjJjMC01LjEtMy44LTkuMi04LjQtOS4yDQoJCQljLTQuNiwwLTguNCw0LjEtOC40LDkuMmMwLDI5LjUsMjUuNiw1My42LDU3LDUzLjZzNTctMjQsNTctNTMuNkM1NjcuNyw2MTYuMSw1NjMuOSw2MTIsNTU5LjMsNjEyeiIvPg0KCTwvZz4NCgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMTAxMiw1NTQuMWMwLDkzLjctMzYuNCwxNjkuNy04MS4zLDE2OS43Yy00NC45LDAtMjUuMS04OS4xLTI1LjEtMTgyLjhzLTE5LjgtMTU2LjYsMjUuMS0xNTYuNg0KCQlDOTc1LjYsMzg0LjQsMTAxMiw0NjAuNCwxMDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MTAuNywxNzMuMWM5My43LDAsMTY5LjcsMzYuNCwxNjkuNyw4MS4zcy04OS4xLDI1LjEtMTgyLjgsMjUuMVMzNDEsMjk5LjMsMzQxLDI1NC40UzQxNywxNzMuMSw1MTAuNywxNzMuMXoNCgkJIi8+DQoJPHBhdGggY2xhc3M9InN0MSIgZD0iTTEyLDU1NC4xYzAsOTMuNywzNi40LDE2OS43LDgxLjMsMTY5LjdzMjUuMS04OS4xLDI1LjEtMTgyLjhzMTkuOC0xNTYuNi0yNS4xLTE1Ni42UzEyLDQ2MC40LDEyLDU1NC4xeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik01ODQuMSwyNzguNGMwLDAsNzAtMzguNywxMjQuNS0xNzYuMmM1LjUtMTQsMjYuNC0xMC43LDI4LjMsNC4yYzQuNiwzNS0zLjcsMTA0LjUtNjguMywxNjYuOA0KCQljMCwwLDYxLjMtNC45LDE0MS40LTY0LjRjMTAuMi03LjYsMjMuMyw0LjUsMTYuOCwxNS40Yy0yNC44LDQxLjgtNzkuOSw5OS42LTE5Ny4zLDExMS44YzAsMCwxOS45LDI1LjIsNDIuNCw0OA0KCQljOS40LDkuNi0wLjMsMjUuNS0xMy4xLDIxLjRjLTI3LjYtOC44LTYxLjYtMjQuNy05MC42LTUyLjljMCwwLTIuNCw1Ni43LDUuNSwxMDIuOWMyLjIsMTIuNy0xMywyMS0yMi4zLDEyLjENCgkJQzUzMSw0NDguNCw1MDguOCw0MDkuMiw1MTQsMzMxYzAsMC0xMDUuMywzNC44LTIzNy4yLTExMS41Yy05LjYtMTAuNywyLjctMjYuOCwxNS41LTIwLjJjNjEuMywzMS41LDE1My41LDc1LjEsMTc0LjQsNjMuNw0KCQljMCwwLTM5LjEtNDYuNS02MC44LTkzLjdjLTUtMTEuMSw5LjQtNDAuOSwxNy41LTMxLjljMzIuOCwzNi4zLDgzLjQsMTA0LjIsMTE2LjQsMTI2LjdjMCwwLTMuNi02NS4zLTY2LjktMTY2LjgNCgkJYy0xMC40LTE2LjcsNy0zOC4xLDE5LjYtNTMuMUw1MDcsMjYuOGMxMy0xNS41LDM4LTEwLjYsNDQuMiw4LjhDNTY2LjYsODMuNiw1ODcuNCwxOTAuNiw1ODQuMSwyNzguNHoiLz4NCjwvZz4NCjwvc3ZnPg0K" alt="" />
