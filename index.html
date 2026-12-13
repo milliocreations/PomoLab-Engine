@@ -2255,10 +2255,12 @@
       // Solo hay un tiempo activo o pausado a la vez. Si cambias de
       // pantalla por error sin activar el descanso, ese tiempo sigue
       // contando en segundo plano hasta su hora de fin real.
+      // ultimoPitido: el último segundo (5 a 1) que ya pitó en
+      // la cuenta atrás, para no repetir el mismo pitido.
       temporizadores: {
-        pomodoro: { quedan: 25 * 60, corriendo: false, terminaEn: null },
-        short: { quedan: 5 * 60, corriendo: false, terminaEn: null },
-        long: { quedan: 15 * 60, corriendo: false, terminaEn: null }
+        pomodoro: { quedan: 25 * 60, corriendo: false, terminaEn: null, ultimoPitido: null },
+        short: { quedan: 5 * 60, corriendo: false, terminaEn: null, ultimoPitido: null },
+        long: { quedan: 15 * 60, corriendo: false, terminaEn: null, ultimoPitido: null }
       },
       bucle: 0,
       // Automático: al terminar un tiempo, el siguiente empieza
@@ -2673,16 +2675,19 @@
       estado.ciclo = 0;
       ["pomodoro", "short", "long"].forEach(function (modo) {
         estado.temporizadores[modo] = {
-          quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null
+          quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null,
+          ultimoPitido: null
         };
       });
       actualizarTemporizadores();
     }
 
     // Deja un modo en su tiempo completo y parado.
+    // También olvida los pitidos: la próxima cuenta pita de nuevo.
     function reiniciarModo(modo) {
       estado.temporizadores[modo] = {
-        quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null
+        quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null,
+        ultimoPitido: null
       };
       actualizarTemporizadores();
     }
@@ -2716,6 +2721,21 @@
     // a cero, estén en la pantalla que se ve o en segundo plano.
     function procesarTemporizadores() {
       actualizarTemporizadores();
+      // Cuenta atrás: en los últimos 5 segundos, un tic-tac de
+      // reloj por segundo (5, 4, 3, 2, 1), en cualquier contador que
+      // esté corriendo, se vea su pantalla o no. Si está en pausa
+      // no pita, y cada segundo pita una sola vez aunque este
+      // latido se repita varias veces dentro del mismo segundo.
+      ["pomodoro", "short", "long"].forEach(function (modo) {
+        var t = estado.temporizadores[modo];
+        if (t.corriendo && t.quedan >= 1 && t.quedan <= 5 &&
+            t.ultimoPitido !== t.quedan) {
+          // Se apunta antes de pitar: si el sonido está apagado
+          // no suena, y al encenderlo no sale un pitido atrasado.
+          t.ultimoPitido = t.quedan;
+          pitidoCuentaAtras(t.quedan);
+        }
+      });
       var terminados = ["pomodoro", "short", "long"].filter(function (modo) {
         var t = estado.temporizadores[modo];
         return t.corriendo && t.terminaEn && t.terminaEn <= Date.now();
@@ -2789,6 +2809,10 @@
         if (otro !== modo) reiniciarModo(otro);
       });
       if (t.quedan <= 0) t.quedan = estado.duraciones[modo] * 60;
+      // Si empieza lejos del final, la cuenta atrás pitará entera.
+      // Si retomas una pausa dentro de los últimos 5 segundos, se
+      // conserva lo ya pitado para no repetir ese mismo segundo.
+      if (t.quedan > 5) t.ultimoPitido = null;
       t.corriendo = true;
       t.terminaEn = Date.now() + t.quedan * 1000;
       // Clic corto: se oye que el tiempo ha empezado, lo inicies
@@ -2867,6 +2891,33 @@
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start(ahora);
         osc.stop(ahora + 0.09);
+      } catch (e) { /* Sin sonido no pasa nada. */ }
+    }
+
+    // Tic-tac de reloj en la cuenta atrás, si el sonido está
+    // encendido. Alterna como un reloj de verdad: tic agudo
+    // en el 5, el 3 y el 1; tac más grave en el 4 y el 2.
+    // Golpecitos muy breves, distintos del clic único de
+    // inicio y de las campanadas largas del timbre final.
+    function pitidoCuentaAtras(segundo) {
+      if (!estado.sonido) return;
+      var ctx = prepararAudio();
+      if (!ctx) return;
+      try {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var ahora = ctx.currentTime;
+        var esTic = segundo % 2 === 1;
+        osc.type = "triangle";
+        osc.frequency.value = esTic ? 1750 : 1175;
+        // Golpe seco y cortito, como la aguja de un reloj:
+        // entra de golpe y se apaga enseguida.
+        gain.gain.setValueAtTime(0.0001, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.34, ahora + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.055);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ahora);
+        osc.stop(ahora + 0.07);
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
