@@ -2871,24 +2871,50 @@
       } catch (e) { return null; }
     }
 
-    // Un golpe de campana: la nota principal más sus brillos
-    // agudos, que es lo que hace que se distinga de un pitido
-    // y se oiga bien en el altavoz pequeño del móvil.
-    function golpeCampana(ctx, destino, frecuencia, cuando, duracion) {
-      [[1, 0.55], [2.76, 0.28], [5.4, 0.12], [8.9, 0.05]].forEach(function (par) {
+    // Un golpe del timbre de colegio: el martillo pega en la
+    // campana metálica y suenan varias notas a la vez, unas
+    // graves y otras muy agudas. Esa mezcla es el sonido
+    // metálico del timbre eléctrico de la escuela.
+    // Cada golpe dura muy poco, porque enseguida llega el
+    // siguiente: unos 27 golpes por segundo, el rrrring
+    // continuo de salir al recreo.
+    function golpeTimbre(ctx, destino, ruido, cuando, fuerza) {
+      // [frecuencia, volumen, cuánto tarda en apagarse]
+      var parciales = [
+        [1320, 0.32, 0.18], [1980, 0.46, 0.15], [2960, 0.30, 0.11],
+        [4210, 0.17, 0.075], [5870, 0.08, 0.05]
+      ];
+      // Cada golpe suena un pelín distinto, como el martillo
+      // de verdad, que nunca pega dos veces igual.
+      var desafino = 1 + (Math.random() - 0.5) * 0.008;
+      parciales.forEach(function (par) {
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.value = frecuencia * par[0];
-        // Ataque casi instantáneo, como un timbre de verdad,
-        // y caída larga para que el golpe se reconozca.
+        osc.frequency.value = par[0] * desafino;
+        // Ataque casi instantáneo, como el golpe del martillo,
+        // y caída rápida: las notas agudas se apagan antes.
         gain.gain.setValueAtTime(0.0001, cuando);
-        gain.gain.exponentialRampToValueAtTime(par[1], cuando + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, cuando + duracion);
+        gain.gain.exponentialRampToValueAtTime(par[1] * fuerza, cuando + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, cuando + par[2]);
         osc.connect(gain); gain.connect(destino);
         osc.start(cuando);
-        osc.stop(cuando + duracion + 0.05);
+        osc.stop(cuando + par[2] + 0.03);
       });
+      // El chasquido del martillo al pegar: un ruidito corto
+      // y agudo encima de las notas, para que suene a metal.
+      var fuente = ctx.createBufferSource();
+      fuente.buffer = ruido;
+      var filtro = ctx.createBiquadFilter();
+      filtro.type = "bandpass";
+      filtro.frequency.value = 3800;
+      filtro.Q.value = 1.1;
+      var gainRuido = ctx.createGain();
+      gainRuido.gain.setValueAtTime(0.10 * fuerza, cuando);
+      gainRuido.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.025);
+      fuente.connect(filtro); filtro.connect(gainRuido); gainRuido.connect(destino);
+      fuente.start(cuando);
+      fuente.stop(cuando + 0.04);
     }
 
     // Clic corto al iniciar, si el sonido está encendido. Es un
@@ -2961,34 +2987,61 @@
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
-    // Timbre fuerte al terminar, si el sonido está encendido.
-    // Fin de pomodoro: cuatro campanadas iguales, tranquilas.
-    // Fin de descanso: cuatro campanadas subiendo, para que se
-    // note sin mirar que toca volver. Volumen alto, pero con
-    // un limitador para que no distorsione.
+    // Timbre de colegio al terminar, si el sonido está
+    // encendido: el eléctrico de salir al recreo, fuerte y
+    // metálico, con golpes rapidísimos sin parar.
+    // Fin de pomodoro: timbre completo, unos 2,5 segundos.
+    // Fin de descanso: el mismo timbre, pero corto, unos
+    // 1,2 segundos, para distinguirlo sin mirar.
+    // Volumen alto, con un limitador para que suene fuerte
+    // sin distorsionar ni pasar de volumen.
     function sonar(modoTerminado) {
       if (!estado.sonido) return;
       var ctx = prepararAudio();
       if (!ctx) return;
       try {
-        var limitador = ctx.createDynamicsCompressor();
-        limitador.threshold.value = -14;
-        limitador.knee.value = 18;
-        limitador.ratio.value = 14;
-        limitador.attack.value = 0.002;
-        limitador.release.value = 0.18;
-        var volumen = ctx.createGain();
-        volumen.gain.value = 0.95;
-        volumen.connect(limitador);
-        limitador.connect(ctx.destination);
         var esPomodoro = modoTerminado !== "short" && modoTerminado !== "long";
-        var notas = esPomodoro ? [1046, 1046, 1046, 1046] : [880, 1108, 1318, 1760];
-        var separacion = esPomodoro ? 0.42 : 0.34;
+        var duracion = esPomodoro ? 2.5 : 1.2;
         var inicio = ctx.currentTime + 0.03;
-        notas.forEach(function (frecuencia, i) {
-          var ultimo = i === notas.length - 1;
-          golpeCampana(ctx, volumen, frecuencia, inicio + i * separacion, ultimo ? 1.6 : 0.95);
-        });
+
+        // El limitador aplasta los picos de cada golpe y la
+        // salida vuelve a subir el volumen ya controlado:
+        // así suena fuerte de verdad, sin romper.
+        var limitador = ctx.createDynamicsCompressor();
+        limitador.threshold.value = -18;
+        limitador.knee.value = 6;
+        limitador.ratio.value = 20;
+        limitador.attack.value = 0.001;
+        limitador.release.value = 0.1;
+        var salida = ctx.createGain();
+        salida.gain.value = 4.0;
+        limitador.connect(salida);
+        salida.connect(ctx.destination);
+
+        // El timbre entra de golpe, se mantiene fuerte todo
+        // el rato y se apaga suave al final, como cuando el
+        // timbre del colegio deja de sonar.
+        var envolvente = ctx.createGain();
+        envolvente.gain.setValueAtTime(0.0001, inicio);
+        envolvente.gain.exponentialRampToValueAtTime(1, inicio + 0.015);
+        envolvente.gain.setValueAtTime(1, inicio + duracion - 0.18);
+        envolvente.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
+        envolvente.connect(limitador);
+
+        // Un trocito de ruido para el chasquido del martillo.
+        var ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.04), ctx.sampleRate);
+        var datosRuido = ruido.getChannelData(0);
+        for (var n = 0; n < datosRuido.length; n++) datosRuido[n] = Math.random() * 2 - 1;
+
+        // Golpes sin parar, unos 27 por segundo, alternando
+        // un golpe fuerte y uno un poco más flojo, como el
+        // rebote del martillo del timbre de verdad.
+        var separacion = 1 / 27;
+        var golpes = Math.floor((duracion - 0.05) / separacion);
+        for (var i = 0; i < golpes; i++) {
+          var fuerza = (i % 2 === 0 ? 1 : 0.86) * (0.92 + Math.random() * 0.08);
+          golpeTimbre(ctx, envolvente, ruido, inicio + i * separacion, fuerza);
+        }
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
