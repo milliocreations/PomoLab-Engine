@@ -2794,6 +2794,7 @@
     // apunta su hora de fin real, para que el tiempo no se pierda
     // ni cambiando de pantalla ni recargando.
     function arrancar(modo) {
+      prepararAudio();
       modo = modo || estado.modo;
       var t = estado.temporizadores[modo];
       if (t.corriendo) return;
@@ -2819,22 +2820,68 @@
       guardarTemporizador();
     }
 
-    // Suena una campanita suave al terminar, si el sonido está encendido.
-    function sonar() {
-      if (!estado.sonido) return;
+    // El altavoz del móvil se "despierta" al pulsar Iniciar: si el
+    // sonido se crea solo al terminar, algunos móviles lo dejan
+    // dormido y el timbre no se oye. Por eso se prepara antes y
+    // se guarda para reutilizarlo.
+    var contextoAudio = null;
+    function prepararAudio() {
       try {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [880, 1174].forEach(function (freq, i) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.frequency.value = freq;
-          osc.type = "sine";
-          gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.22 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.22 + 0.6);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.22);
-          osc.stop(ctx.currentTime + i * 0.22 + 0.65);
+        if (!contextoAudio) {
+          contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (contextoAudio.state === "suspended") contextoAudio.resume();
+        return contextoAudio;
+      } catch (e) { return null; }
+    }
+
+    // Un golpe de campana: la nota principal más sus brillos
+    // agudos, que es lo que hace que se distinga de un pitido
+    // y se oiga bien en el altavoz pequeño del móvil.
+    function golpeCampana(ctx, destino, frecuencia, cuando, duracion) {
+      [[1, 0.55], [2.76, 0.28], [5.4, 0.12], [8.9, 0.05]].forEach(function (par) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frecuencia * par[0];
+        // Ataque casi instantáneo, como un timbre de verdad,
+        // y caída larga para que el golpe se reconozca.
+        gain.gain.setValueAtTime(0.0001, cuando);
+        gain.gain.exponentialRampToValueAtTime(par[1], cuando + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, cuando + duracion);
+        osc.connect(gain); gain.connect(destino);
+        osc.start(cuando);
+        osc.stop(cuando + duracion + 0.05);
+      });
+    }
+
+    // Timbre fuerte al terminar, si el sonido está encendido.
+    // Fin de pomodoro: cuatro campanadas iguales, tranquilas.
+    // Fin de descanso: cuatro campanadas subiendo, para que se
+    // note sin mirar que toca volver. Volumen alto, pero con
+    // un limitador para que no distorsione.
+    function sonar(modoTerminado) {
+      if (!estado.sonido) return;
+      var ctx = prepararAudio();
+      if (!ctx) return;
+      try {
+        var limitador = ctx.createDynamicsCompressor();
+        limitador.threshold.value = -14;
+        limitador.knee.value = 18;
+        limitador.ratio.value = 14;
+        limitador.attack.value = 0.002;
+        limitador.release.value = 0.18;
+        var volumen = ctx.createGain();
+        volumen.gain.value = 0.95;
+        volumen.connect(limitador);
+        limitador.connect(ctx.destination);
+        var esPomodoro = modoTerminado !== "short" && modoTerminado !== "long";
+        var notas = esPomodoro ? [1046, 1046, 1046, 1046] : [880, 1108, 1318, 1760];
+        var separacion = esPomodoro ? 0.42 : 0.34;
+        var inicio = ctx.currentTime + 0.03;
+        notas.forEach(function (frecuencia, i) {
+          var ultimo = i === notas.length - 1;
+          golpeCampana(ctx, volumen, frecuencia, inicio + i * separacion, ultimo ? 1.6 : 0.95);
         });
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
@@ -2860,8 +2907,12 @@
       estado.temporizadores[modoTerminado].terminaEn = null;
       estado.temporizadores[modoTerminado].quedan = 0;
       actualizarTemporizadores();
-      sonar();
-      if (estado.vibrar && navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      sonar(modoTerminado);
+      if (estado.vibrar && navigator.vibrate) {
+        navigator.vibrate(modoTerminado === "pomodoro"
+          ? [320, 120, 320, 120, 520]
+          : [220, 100, 220, 100, 220, 100, 520]);
+      }
       if (modoTerminado === "pomodoro") {
         var tarea = estado.tareas.find(function (x) { return x.id === estado.tareaActual; });
         // El Pomodoro suma al seguimiento de hoy, con su tarea.
@@ -3585,7 +3636,7 @@
 
       if (nombre === "ajustes") {
         sheetTitle.textContent = t("settings");
-        sheetBody.appendChild(filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(true); }));
+        sheetBody.appendChild(filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(true); if (v) sonar("pomodoro"); }));
         sheetBody.appendChild(filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; guardarDatos(true); }));
       }
 
