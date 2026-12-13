@@ -407,12 +407,18 @@
     body[data-mode="long"] .sheet .cta { background: var(--burdeos); color: var(--crema); }
     body[data-mode="long"] .sheet .cta:hover { background: #620f0b; }
     body[data-mode="long"] .choice.lang,
-    body[data-mode="long"] .choice.font-choice {
+    body[data-mode="long"] .choice.font-choice,
+    body[data-mode="long"] .choice.start-mode {
       background: #f8d7d0; color: var(--burdeos);
     }
     body[data-mode="long"] .choice.lang:hover,
-    body[data-mode="long"] .choice.font-choice:hover {
+    body[data-mode="long"] .choice.font-choice:hover,
+    body[data-mode="long"] .choice.start-mode:hover {
       background: #bc736f; color: var(--crema);
+    }
+    /* Automático o Manual elegido: burdeos con texto crema. */
+    body[data-mode="long"] .choice.start-mode.active {
+      background: var(--burdeos); color: var(--crema);
     }
     body[data-mode="long"] .choice.active { border-color: var(--burdeos); }
     body[data-mode="long"] .sheet .font-name { color: rgba(130, 20, 14, .72); opacity: 1; }
@@ -1022,6 +1028,15 @@
     }
     .choice.active { border-color: var(--panel-active); }
     .choice.lang { min-height: 60px; background: var(--panel-soft); color: var(--panel-ink); font-size: 1.15rem; }
+
+    /* Automático o Manual: dos pastillas, la elegida rellena. */
+    .choice.start-mode { min-height: 60px; background: var(--panel-soft); color: var(--panel-ink); font-size: 1.1rem; }
+    .choice.start-mode.active {
+      background: var(--panel-accent); color: var(--panel-accent-ink);
+      border-color: var(--panel-accent);
+    }
+    /* Explicación corta bajo Automático / Manual. */
+    .sheet .start-hint { margin: 10px 0 4px; color: var(--panel-muted); font-size: .95rem; }
 
     /* Opciones de fuente del reloj, con su muestra de números. */
     .choice.font-choice { background: var(--panel-soft); color: var(--panel-ink); }
@@ -1673,6 +1688,8 @@
         focusTime: "¡A enfocarse!", breakTime: "A descansar.",
         repeatOff: "Bucle apagado", repeatAll: "Bucle: repetir ciclo", repeatOne: "Bucle: repetir esta fase",
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
+        startMode: "Inicio de cada tiempo", autoStart: "Automático", manualStart: "Manual",
+        startModeHint: "Automático: al terminar uno, el siguiente empieza solo.",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fuente del reloj",
         // Restablecer el temporizador a sus valores por defecto.
         resetDefaults: "Restablecer valores por defecto",
@@ -1767,6 +1784,8 @@
         focusTime: "Time to focus!", breakTime: "Time for a break.",
         repeatOff: "Repeat off", repeatAll: "Repeat: full cycle", repeatOne: "Repeat: this phase",
         sound: "Sound when done", vibrate: "Vibrate when done",
+        startMode: "Starting each phase", autoStart: "Automatic", manualStart: "Manual",
+        startModeHint: "Automatic: when one ends, the next starts on its own.",
         minutes: "Minutes", apply: "Apply", clockFont: "Clock font",
         // Reset the timer to its default values.
         resetDefaults: "Reset to defaults",
@@ -1860,6 +1879,8 @@
         focusTime: "À toi de te concentrer !", breakTime: "Pause.",
         repeatOff: "Boucle désactivée", repeatAll: "Boucle : répéter le cycle", repeatOne: "Boucle : répéter cette phase",
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
+        startMode: "Début de chaque phase", autoStart: "Automatique", manualStart: "Manuel",
+        startModeHint: "Automatique : quand une phase se termine, la suivante démarre seule.",
         minutes: "Minutes", apply: "Appliquer", clockFont: "Police de l'horloge",
         // Réinitialiser le minuteur à ses valeurs par défaut.
         resetDefaults: "Réinitialiser les valeurs par défaut",
@@ -1953,6 +1974,8 @@
         focusTime: "È ora di concentrarsi!", breakTime: "È ora di riposare.",
         repeatOff: "Ripetizione disattivata", repeatAll: "Ripetizione: ripeti il ciclo", repeatOne: "Ripetizione: ripeti questa fase",
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
+        startMode: "Inizio di ogni fase", autoStart: "Automatico", manualStart: "Manuale",
+        startModeHint: "Automatico: quando una fase finisce, la successiva parte da sola.",
         minutes: "Minuti", apply: "Applica", clockFont: "Carattere dell'orologio",
         // Ripristinare i valori predefiniti del timer.
         resetDefaults: "Ripristina i valori predefiniti",
@@ -2046,6 +2069,8 @@
         focusTime: "Hora de te concentrares!", breakTime: "Hora de descansar.",
         repeatOff: "Repetição desligada", repeatAll: "Repetição: repetir o ciclo", repeatOne: "Repetição: repetir esta fase",
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
+        startMode: "Início de cada fase", autoStart: "Automático", manualStart: "Manual",
+        startModeHint: "Automático: quando uma fase termina, a seguinte começa sozinha.",
         minutes: "Minutos", apply: "Aplicar", clockFont: "Fonte do relógio",
         // Repor os valores predefinidos do temporizador.
         resetDefaults: "Repor valores predefinidos",
@@ -2139,6 +2164,8 @@
         focusTime: "Zeit, dich zu fokussieren!", breakTime: "Zeit für eine Pause.",
         repeatOff: "Wiederholung aus", repeatAll: "Wiederholung: Zyklus wiederholen", repeatOne: "Wiederholung: diese Phase wiederholen",
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
+        startMode: "Start jeder Phase", autoStart: "Automatisch", manualStart: "Manuell",
+        startModeHint: "Automatisch: Wenn eine Phase endet, startet die nächste von selbst.",
         minutes: "Minuten", apply: "Anwenden", clockFont: "Uhrschrift",
         // Den Timer auf seine Standardwerte zurücksetzen.
         resetDefaults: "Auf Standardwerte zurücksetzen",
@@ -2234,6 +2261,9 @@
         long: { quedan: 15 * 60, corriendo: false, terminaEn: null }
       },
       bucle: 0,
+      // Automático: al terminar un tiempo, el siguiente empieza
+      // solo. Manual (lo de siempre): espera a que pulses START.
+      automatico: false,
       ciclo: 0,
       sonido: true,
       vibrar: true,
@@ -2427,6 +2457,7 @@
         idioma: estado.idioma,
         duraciones: estado.duraciones,
         bucle: estado.bucle,
+        automatico: estado.automatico,
         sonido: estado.sonido,
         vibrar: estado.vibrar,
         fuenteReloj: estado.fuenteReloj,
@@ -2463,6 +2494,7 @@
         if (v >= 1 && v <= 180) estado.duraciones[modo] = v;
       });
       if (datos.bucle >= 0 && datos.bucle <= 2) estado.bucle = datos.bucle;
+      if (typeof datos.automatico === "boolean") estado.automatico = datos.automatico;
       if (typeof datos.sonido === "boolean") estado.sonido = datos.sonido;
       if (typeof datos.vibrar === "boolean") estado.vibrar = datos.vibrar;
       if (["fredoka", "baloo", "russo", "jakarta"].indexOf(datos.fuenteReloj) >= 0) {
@@ -2759,6 +2791,9 @@
       if (t.quedan <= 0) t.quedan = estado.duraciones[modo] * 60;
       t.corriendo = true;
       t.terminaEn = Date.now() + t.quedan * 1000;
+      // Clic corto: se oye que el tiempo ha empezado, lo inicies
+      // tú o arranque solo en automático.
+      clicInicio();
       actualizarTemporizadores();
       asegurarIntervalo();
       pintarReloj();
@@ -2809,6 +2844,30 @@
         osc.start(cuando);
         osc.stop(cuando + duracion + 0.05);
       });
+    }
+
+    // Clic corto al iniciar, si el sonido está encendido. Es un
+    // golpe seco y breve, distinto del timbre de terminar, para
+    // notar sin mirar que el tiempo ya está corriendo.
+    function clicInicio() {
+      if (!estado.sonido) return;
+      var ctx = prepararAudio();
+      if (!ctx) return;
+      try {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var ahora = ctx.currentTime;
+        osc.type = "square";
+        // El tono baja de golpe, como el clic de un interruptor.
+        osc.frequency.setValueAtTime(1600, ahora);
+        osc.frequency.exponentialRampToValueAtTime(700, ahora + 0.045);
+        gain.gain.setValueAtTime(0.0001, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.22, ahora + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.07);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ahora);
+        osc.stop(ahora + 0.09);
+      } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
     // Timbre fuerte al terminar, si el sonido está encendido.
@@ -2876,23 +2935,30 @@
         if (tarea && !tarea.hecha) { tarea.pomos++; tarea.modificadaEn = Date.now(); pintarTareas(); }
         guardarDatos();
       }
+      // El siguiente tiempo empieza solo si elegiste Automático
+      // o si el bucle repite el ciclo. En Manual sin bucle de
+      // ciclo, como siempre: espera a que pulses START.
+      var arranqueAutomatico = estado.automatico || estado.bucle === 1;
       if (estado.bucle === 2) {
         // Repetir esta fase: vuelve a empezar, en pantalla o detrás.
+        // Manda el bucle, aunque el inicio sea automático.
         reiniciarModo(modoTerminado);
         arrancar(modoTerminado);
       } else if (enPantalla) {
-        // Como siempre: se pasa a la siguiente fase, fresca.
+        // Se pasa a la siguiente fase, fresca: el descanso que
+        // toca tras el Pomodoro (largo tras cuatro) o el Pomodoro
+        // tras el descanso. En automático arranca ya, con su clic.
         cambiarModo(siguienteModo(modoTerminado), true);
-        if (estado.bucle === 1) arrancar();
+        if (arranqueAutomatico) arrancar();
       } else {
         // Terminó detrás: queda lista en su tiempo completo y tú
-        // sigues en tu pantalla. Con bucle de ciclo, la siguiente
-        // fase arranca solo si estaba fresca y sin tocar, para no
-        // pisar un contador que ya llevara tiempo.
+        // sigues en tu pantalla. En automático o con bucle de
+        // ciclo, la siguiente fase arranca sola si estaba fresca
+        // y sin tocar, para no pisar un contador que ya llevara tiempo.
         var siguiente = siguienteModo(modoTerminado);
         reiniciarModo(modoTerminado);
         var sig = estado.temporizadores[siguiente];
-        if (estado.bucle === 1 && !sig.corriendo &&
+        if (arranqueAutomatico && !sig.corriendo &&
             sig.quedan >= estado.duraciones[siguiente] * 60) {
           arrancar(siguiente);
         }
@@ -3591,6 +3657,40 @@
 
       if (nombre === "ajustes") {
         sheetTitle.textContent = t("settings");
+        // Inicio de cada tiempo: Automático o Manual. Se guarda
+        // como el resto de ajustes, también en Drive.
+        var etiquetaInicio = document.createElement("p");
+        etiquetaInicio.className = "group-label";
+        etiquetaInicio.style.marginTop = "8px";
+        etiquetaInicio.textContent = t("startMode");
+        sheetBody.appendChild(etiquetaInicio);
+        var inicios = document.createElement("div");
+        inicios.className = "choices";
+        inicios.setAttribute("role", "group");
+        inicios.setAttribute("aria-label", t("startMode"));
+        [[true, t("autoStart")], [false, t("manualStart")]].forEach(function (opcion) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice start-mode" + (estado.automatico === opcion[0] ? " active" : "");
+          b.setAttribute("aria-pressed", estado.automatico === opcion[0] ? "true" : "false");
+          b.textContent = opcion[1];
+          b.addEventListener("click", function () {
+            estado.automatico = opcion[0];
+            // Solo una pastilla queda rellena: la elegida.
+            inicios.querySelectorAll(".start-mode").forEach(function (otra, i) {
+              var elegida = (i === 0) === estado.automatico;
+              otra.classList.toggle("active", elegida);
+              otra.setAttribute("aria-pressed", elegida ? "true" : "false");
+            });
+            guardarDatos(true);
+          });
+          inicios.appendChild(b);
+        });
+        sheetBody.appendChild(inicios);
+        var pistaInicio = document.createElement("p");
+        pistaInicio.className = "start-hint";
+        pistaInicio.textContent = t("startModeHint");
+        sheetBody.appendChild(pistaInicio);
         sheetBody.appendChild(filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(true); if (v) sonar("pomodoro"); }));
         sheetBody.appendChild(filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; guardarDatos(true); }));
       }
@@ -3673,7 +3773,8 @@
         sheetBody.appendChild(aplicar);
 
         // Botón con icono para volver a los valores por defecto:
-        // 25 / 5 / 15, fuente Fredoka, sin bucle, sonido y vibración.
+        // 25 / 5 / 15, fuente Fredoka, sin bucle, inicio manual,
+        // sonido y vibración.
         var restablecer = document.createElement("button");
         restablecer.className = "reset-defaults";
         restablecer.type = "button";
@@ -3738,6 +3839,7 @@
             b.classList.toggle("active", i === 0);
           });
           estado.bucle = 0;
+          estado.automatico = false;
           repeatBtn.classList.remove("on", "one");
           repeatBtn.setAttribute("aria-pressed", "false");
           estado.sonido = true;
