@@ -2225,9 +2225,9 @@
       corriendo: false,
       // Hora real en la que termina la fase que se ve, si está corriendo.
       terminaEn: null,
-      // Cada modo guarda su propio contador: cambiar de pantalla por
-      // error no pierde el tiempo, y el que corría sigue contando
-      // en segundo plano hasta su hora de fin real.
+      // Solo hay un tiempo activo o pausado a la vez. Si cambias de
+      // pantalla por error sin activar el descanso, ese tiempo sigue
+      // contando en segundo plano hasta su hora de fin real.
       temporizadores: {
         pomodoro: { quedan: 25 * 60, corriendo: false, terminaEn: null },
         short: { quedan: 5 * 60, corriendo: false, terminaEn: null },
@@ -2413,7 +2413,7 @@
     });
     // Empezar el Pomodoro desde el ritual de enfoque.
     document.getElementById("pomoEmpezar").addEventListener("click", function () {
-      // Cambiar de pantalla no para nada: cada modo guarda su contador.
+      // Cambiar de pantalla no para el tiempo que está corriendo.
       if (estado.modo !== "pomodoro") cambiarModo("pomodoro");
       arrancar();
       alternarPomo(false);
@@ -2608,11 +2608,11 @@
       document.documentElement.style.backgroundColor = color;
     }
 
-    // ---------- Contador de cada modo, sin perderse al cambiar ----------
-    // Pomodoro, corto y largo guardan su tiempo por separado. El que
-    // está corriendo guarda su hora de fin real: si cambias de pantalla
-    // por error, sigue contando en segundo plano y al volver va donde
-    // tiene que ir. El pausado se queda tal cual estaba.
+    // ---------- Un solo contador, sin perderse al cambiar ----------
+    // Solo se guarda un tiempo: el que está corriendo o pausado.
+    // Si cambias a un descanso sin activarlo, el Pomodoro sigue
+    // contando en segundo plano y al volver va donde tiene que ir.
+    // Las demás pantallas están en su tiempo completo y paradas.
 
     // Recalcula lo que queda en los modos que están corriendo,
     // desde su hora de fin real, no restando de uno en uno.
@@ -2630,63 +2630,19 @@
       estado.terminaEn = actual.terminaEn;
     }
 
-    // Guarda los tres contadores en este navegador, para que una
-    // recarga tampoco los pierda. Es solo de este aparato: no viaja
-    // a Drive, porque la hora de fin es de aquí y de ahora.
-    function guardarTemporizador() {
-      actualizarTemporizadores();
-      try {
-        localStorage.setItem("pomolab-engine-temporizador-v1", JSON.stringify({
-          modo: estado.modo, ciclo: estado.ciclo,
-          temporizadores: estado.temporizadores
-        }));
-      } catch (e) { /* Si el navegador no deja guardar, la app sigue igual. */ }
-    }
-
-    // Recupera los contadores al abrir. El que corría sigue desde su
-    // hora de fin real; si ya terminó mientras no estabas, se completa
-    // una vez, sin sonido, y queda listo para la siguiente fase.
-    function cargarTemporizador() {
-      var datos = null;
-      try {
-        datos = JSON.parse(localStorage.getItem("pomolab-engine-temporizador-v1") || "null");
-      } catch (e) { datos = null; }
-      // Sin nada guardado, cada modo empieza en su tiempo completo.
+    // Al abrir o recargar, como antes: Pomodoro en su tiempo
+    // completo y parado. El contador no se guarda en el navegador,
+    // así que una recarga nunca lo deja siguiendo. También se borra
+    // el contador que hubiera quedado guardado de antes.
+    function inicializarTemporizadores() {
+      try { localStorage.removeItem("pomolab-engine-temporizador-v1"); }
+      catch (e) { /* Si el navegador no deja borrar, no pasa nada. */ }
+      estado.modo = "pomodoro";
+      estado.ciclo = 0;
       ["pomodoro", "short", "long"].forEach(function (modo) {
         estado.temporizadores[modo] = {
           quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null
         };
-      });
-      if (!datos || !datos.temporizadores) { actualizarTemporizadores(); return; }
-      if (estado.temporizadores[datos.modo]) estado.modo = datos.modo;
-      if (datos.ciclo >= 0 && datos.ciclo <= 3) estado.ciclo = datos.ciclo;
-      var terminadosFuera = [];
-      ["pomodoro", "short", "long"].forEach(function (modo) {
-        var g = datos.temporizadores[modo];
-        if (!g || typeof g.quedan !== "number") return;
-        var t = estado.temporizadores[modo];
-        t.quedan = Math.max(0, Math.min(180 * 60, Math.round(g.quedan)));
-        if (g.corriendo && typeof g.terminaEn === "number") {
-          if (g.terminaEn > Date.now()) {
-            t.corriendo = true;
-            t.terminaEn = g.terminaEn;
-          } else {
-            terminadosFuera.push(modo);
-          }
-        }
-      });
-      // Fases que terminaron con la página cerrada: cuentan una vez.
-      terminadosFuera.forEach(function (modo) {
-        estado.temporizadores[modo] = {
-          quedan: estado.duraciones[modo] * 60, corriendo: false, terminaEn: null
-        };
-        if (modo === "pomodoro") {
-          var tarea = estado.tareas.find(function (x) { return x.id === estado.tareaActual; });
-          registrarPomo(tarea && !tarea.hecha ? tarea : null);
-          if (tarea && !tarea.hecha) { tarea.pomos++; tarea.modificadaEn = Date.now(); }
-          guardarDatos();
-          estado.ciclo = estado.ciclo >= 3 ? 0 : estado.ciclo + 1;
-        }
       });
       actualizarTemporizadores();
     }
@@ -2704,7 +2660,6 @@
     function reiniciarTemporizadores() {
       ["pomodoro", "short", "long"].forEach(reiniciarModo);
       pararIntervaloSiNadieCorre();
-      guardarTemporizador();
     }
 
     // Si algún modo está corriendo, el reloj interno sigue latiendo
@@ -2750,12 +2705,10 @@
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) procesarTemporizadores();
     });
-    // Al cerrar o recargar, los contadores quedan guardados tal cual.
-    window.addEventListener("pagehide", guardarTemporizador);
-
-    // Cambia de modo sin perder ningún contador: el de la pantalla
-    // nueva aparece donde iba, corriendo o pausado. Solo se reinicia
-    // el destino cuando una fase termina y toca la siguiente fresca.
+    // Cambia de pantalla sin parar el tiempo que corre: si no
+    // activas el descanso, al volver sigue contando donde debe.
+    // Solo se reinicia el destino cuando una fase termina y toca
+    // la siguiente fresca.
     function cambiarModo(modo, reiniciarDestino) {
       if (reiniciarDestino) reiniciarModo(modo);
       estado.modo = modo;
@@ -2787,28 +2740,32 @@
       // Si el modo que dejaste sigue corriendo, no se para nada.
       asegurarIntervalo();
       pararIntervaloSiNadieCorre();
-      guardarTemporizador();
     }
 
     // Pone en marcha un modo (el que se ve, si no se dice otro) y
-    // apunta su hora de fin real, para que el tiempo no se pierda
-    // ni cambiando de pantalla ni recargando.
+    // apunta su hora de fin real, para que siga contando aunque
+    // cambies de pantalla sin activar el otro modo.
     function arrancar(modo) {
       prepararAudio();
       modo = modo || estado.modo;
       var t = estado.temporizadores[modo];
       if (t.corriendo) return;
+      // Solo se guarda un tiempo: al activar este modo, los otros
+      // vuelven a su tiempo completo y parados. Así nunca quedan
+      // dos contadores a medias guardados a la vez.
+      ["pomodoro", "short", "long"].forEach(function (otro) {
+        if (otro !== modo) reiniciarModo(otro);
+      });
       if (t.quedan <= 0) t.quedan = estado.duraciones[modo] * 60;
       t.corriendo = true;
       t.terminaEn = Date.now() + t.quedan * 1000;
       actualizarTemporizadores();
       asegurarIntervalo();
       pintarReloj();
-      guardarTemporizador();
     }
 
-    // Pausa el modo que se ve. Los demás siguen como estaban:
-    // el que corría en segundo plano sigue corriendo.
+    // Pausa de verdad el único tiempo que hay: se queda en el
+    // segundo en el que estaba y ya no corre nada detrás.
     function pausar() {
       actualizarTemporizadores();
       var t = estado.temporizadores[estado.modo];
@@ -2817,7 +2774,6 @@
       actualizarTemporizadores();
       pararIntervaloSiNadieCorre();
       pintarReloj();
-      guardarTemporizador();
     }
 
     // El altavoz del móvil se "despierta" al pulsar Iniciar: si el
@@ -2944,7 +2900,6 @@
       }
       pintarCiclo(); pintarActual();
       pararIntervaloSiNadieCorre();
-      guardarTemporizador();
     }
 
     // Botón principal: inicia o pausa.
@@ -2952,16 +2907,16 @@
       if (estado.corriendo) pausar(); else arrancar();
     });
 
-    // Botón de reiniciar: vuelve al inicio de esta fase, y solo de
-    // esta. Los contadores de los otros modos no se tocan.
+    // Botón de reiniciar: vuelve al inicio de esta fase. Como solo
+    // hay un tiempo guardado, no queda ningún otro a medias.
     document.getElementById("resetBtn").addEventListener("click", function () {
       reiniciarModo(estado.modo);
       pararIntervaloSiNadieCorre();
       pintarReloj();
-      guardarTemporizador();
     });
 
-    // Pestañas de modo: cambiar de pantalla no para ni pierde nada.
+    // Pestañas de modo: cambiar de pantalla no para el tiempo que
+    // corre, mientras no actives el otro modo.
     document.querySelectorAll(".modes button").forEach(function (b) {
       b.addEventListener("click", function () { cambiarModo(b.dataset.mode); });
     });
@@ -4509,7 +4464,6 @@
           }
         });
         actualizarTemporizadores();
-        guardarTemporizador();
       }
       aplicarIdioma();
       pintarReloj(); pintarCiclo(); pintarActual();
@@ -4749,17 +4703,16 @@
 
     // Arranque: se recupera lo guardado y se deja todo listo.
     cargarDatos();
-    // Los contadores también: una recarga no pierde el tiempo, y el
-    // que estaba corriendo sigue desde su hora de fin real.
-    cargarTemporizador();
+    // El contador empieza como antes, sin recuperar nada de una
+    // recarga: Pomodoro completo y parado.
+    inicializarTemporizadores();
     document.body.dataset.clockfont = estado.fuenteReloj;
     // El botón de bucle refleja lo que estaba elegido.
     repeatBtn.classList.toggle("on", estado.bucle > 0);
     repeatBtn.classList.toggle("one", estado.bucle === 2);
     repeatBtn.setAttribute("aria-pressed", estado.bucle > 0 ? "true" : "false");
     aplicarIdioma();
-    // Se entra en la pantalla donde estabas, con su contador tal
-    // cual: corriendo si corría, pausado si estaba pausado.
+    // Se entra en Pomodoro, parado y en su tiempo completo.
     cambiarModo(estado.modo);
     // Cuenta de Google: si ya habías entrado, queda para reconectar con un toque.
     iniciarCuenta();
