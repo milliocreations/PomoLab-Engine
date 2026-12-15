@@ -175,7 +175,8 @@
       --task-panel: rgba(130, 20, 14, .20);
       --task-ink: var(--crema);
       --task-muted: rgba(254, 236, 229, .82);
-      --task-input-bg: rgba(0, 0, 0, .10);
+      /* Campo de añadir: el mismo color que la sombra del botón START. */
+      --task-input-bg: rgba(0, 0, 0, .22);
       --task-input-border: rgba(254, 236, 229, .50);
       --task-input-ink: var(--crema);
       --task-placeholder: rgba(254, 236, 229, .78);
@@ -218,12 +219,13 @@
       --task-panel: rgba(0, 0, 0, .20);
       --task-ink: var(--crema);
       --task-muted: rgba(254, 236, 229, .88);
-      /* Campo de añadir: el mismo verde suave, aún más claro. */
-      --task-input-bg: color-mix(in srgb, var(--verde) 22%, var(--crema));
-      --task-input-border: rgba(60, 83, 19, .45);
-      --task-input-ink: #3c5313;
-      --task-placeholder: rgba(60, 83, 19, .68);
-      --task-focus: #78a626;
+      /* Campo de añadir: el mismo color que la sombra del botón START. */
+      /* Sobre ese fondo oscuro, el texto va en crema para leerse bien. */
+      --task-input-bg: rgba(0, 0, 0, .22);
+      --task-input-border: rgba(254, 236, 229, .50);
+      --task-input-ink: var(--crema);
+      --task-placeholder: rgba(254, 236, 229, .82);
+      --task-focus: var(--verde);
       /* Botón + y tarjetas comparten el verde muy suave. */
       --task-add-bg: color-mix(in srgb, var(--verde) 45%, var(--crema));
       --task-add-ink: #3c5313;
@@ -274,7 +276,7 @@
     }
     /* Descanso largo: solo la paleta aprobada por Emilio. */
     /* Fondo #82140E, recuadros #FFB8B4, rosado suave #F8D7D0, */
-    /* crema #FEECE5, campo hundido #620F0B y texto burdeos. */
+    /* crema #FEECE5 y texto burdeos. */
     /* Sin verdes, corales ni tonos ajenos en este modo. */
     body[data-mode="long"] {
       --bg: #82140e;
@@ -292,11 +294,12 @@
       --task-panel: #ffb8b4;
       --task-ink: var(--burdeos);
       --task-muted: rgba(98, 15, 11, .88);
-      /* Campo oscuro y hundido, con borde crema. */
-      --task-input-bg: #620f0b;
+      /* Campo en el color de la sombra del START, con borde crema. */
+      /* Sobre ese tono medio, el texto va en burdeos oscuro. */
+      --task-input-bg: rgba(98, 15, 11, .40);
       --task-input-border: var(--crema);
-      --task-input-ink: var(--crema);
-      --task-placeholder: #f8d7d0;
+      --task-input-ink: #620f0b;
+      --task-placeholder: rgba(98, 15, 11, .88);
       --task-focus: var(--crema);
       --task-add-bg: var(--crema);
       --task-add-ink: var(--burdeos);
@@ -436,17 +439,18 @@
     body[data-mode="long"] .cycle span.now { background: var(--crema); }
     body[data-mode="long"] .now-task .num { color: #f8d7d0; }
     body[data-mode="long"] .now-task .name { color: var(--crema); }
-    /* Tareas: panel, campo hundido, + y tarjetas de la paleta. */
+    /* Tareas: panel, campo, + y tarjetas de la paleta. */
     body[data-mode="long"] .tasks { background: #ffb8b4; color: var(--burdeos); }
     body[data-mode="long"] .tasks-head h2 { color: var(--burdeos); }
     body[data-mode="long"] .tasks-head .count,
     body[data-mode="long"] .empty { color: rgba(98, 15, 11, .88); }
+    /* Fondo como la sombra del START, plano, sin hundido encima. */
     body[data-mode="long"] .add-task input {
-      background: #620f0b; color: var(--crema);
-      border-color: var(--crema); caret-color: #f8d7d0;
-      box-shadow: inset 0 3px 8px rgba(98, 15, 11, .55);
+      background: rgba(98, 15, 11, .40); color: #620f0b;
+      border-color: var(--crema); caret-color: #620f0b;
+      box-shadow: none;
     }
-    body[data-mode="long"] .add-task input::placeholder { color: #f8d7d0; }
+    body[data-mode="long"] .add-task input::placeholder { color: rgba(98, 15, 11, .88); }
     body[data-mode="long"] .add-task input:focus { border-color: var(--crema); }
     body[data-mode="long"] .add-task button { background: var(--crema); color: var(--burdeos); }
     body[data-mode="long"] .add-task button:hover { background: #f8d7d0; }
