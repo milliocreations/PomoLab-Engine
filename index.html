@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-mode="pomodoro">
 <head>
   <!-- Datos básicos de la página. -->
   <meta charset="utf-8" />
@@ -590,16 +590,22 @@
     /* al modo (verde o burdeos), igual que la barra superior. */
     html {
       overscroll-behavior-y: auto;
-      background: var(--coral);
-      transition: background-color .6s ease;
+      background: #cb564f;
+      /* Sin fundido: la barra de arriba toma el color final al instante. */
     }
+    /* El fondo de html sigue al modo, igual que la barra superior: */
+    /* coral en Pomodoro, verde en corto y burdeos en largo. */
+    html[data-mode="pomodoro"] { background: #cb564f; }
+    html[data-mode="short"] { background: #78a626; }
+    html[data-mode="long"] { background: #82140e; }
     body { overflow-x: clip; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
       min-height: 100dvh;
-      transition: background-color .6s ease, color .6s ease;
+      /* Fondo sin fundido: cambia al instante con la barra superior. */
+      transition: color .6s ease;
       padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     }
     button, input, textarea { font-family: inherit; }
@@ -623,7 +629,7 @@
       /* El fondo de arriba sigue al modo: coral, verde o burdeos. */
       /* Así el nombre nunca queda sobre negro ni sobre una placa. */
       background: var(--logo-fondo);
-      transition: background-color .6s ease;
+      /* Sin fundido: el encabezado y la barra cambian a la vez. */
     }
     header::after {
       content: ""; position: absolute; left: clamp(14px, 3vw, 36px); right: clamp(14px, 3vw, 36px); bottom: 0;
@@ -638,7 +644,7 @@
       text-decoration: none;
       background: var(--logo-fondo);
       color: var(--logo-nombre);
-      transition: background-color .6s ease, color .6s ease;
+      transition: color .6s ease;
     }
     .logo-wrap:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
     /* El pomo respira muy suave y lento, sin distraer. */
@@ -2961,18 +2967,22 @@
       var color = modo === "short" ? "#78A626"
         : modo === "long" ? "#82140E"
         : "#CB564F";
-      // Se quita la etiqueta vieja y se pone una nueva: algunos
-      // navegadores solo releen el color si la etiqueta se renueva,
-      // y con solo cambiarle el valor se quedaban en coral.
-      var vieja = document.querySelector('meta[name="theme-color"]');
-      if (vieja) vieja.remove();
+      // Se quitan todas las etiquetas viejas y se pone una nueva
+      // al principio: algunos navegadores y la barra del espacio
+      // solo releen el color si la etiqueta se renueva, y con solo
+      // cambiarle el valor se quedaban en coral.
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (vieja) {
+        vieja.remove();
+      });
       var meta = document.createElement("meta");
       meta.setAttribute("name", "theme-color");
       meta.setAttribute("content", color);
-      document.head.appendChild(meta);
-      // El fondo de la página entera también sigue al modo, para
+      document.head.insertBefore(meta, document.head.firstChild);
+      // El fondo de html y de body también sigue al modo, para
       // que ninguna franja de arriba se quede en coral.
+      document.documentElement.dataset.mode = modo;
       document.documentElement.style.backgroundColor = color;
+      if (document.body) document.body.style.backgroundColor = color;
     }
 
     // ---------- Un solo contador, sin perderse al cambiar ----------
@@ -3088,7 +3098,16 @@
     // Al volver a la pestaña, el tiempo se pone al día al instante,
     // sin esperar a que el navegador despierte el reloj interno.
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) procesarTemporizadores();
+      if (!document.hidden) {
+        procesarTemporizadores();
+        // Al volver, la barra superior se tiñe otra vez del modo
+        // actual, por si no releyó el color al cambiar de modo.
+        pintarBarraSuperior(estado.modo);
+      }
+    });
+    // Igual al volver con el botón atrás o al recargar desde caché.
+    window.addEventListener("pageshow", function () {
+      pintarBarraSuperior(estado.modo);
     });
     // Cambia de pantalla sin parar el tiempo que corre: si no
     // activas el descanso, al volver sigue contando donde debe.
@@ -5323,6 +5342,7 @@
     repeatBtn.setAttribute("aria-pressed", estado.bucle > 0 ? "true" : "false");
     aplicarIdioma();
     // Se entra en Pomodoro, parado y en su tiempo completo.
+    // Al cargar también se tiñe la barra superior de coral.
     cambiarModo(estado.modo);
     // Cuenta de Google: si ya habías entrado, queda para reconectar con un toque.
     iniciarCuenta();
