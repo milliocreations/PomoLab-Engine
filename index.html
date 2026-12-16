@@ -885,10 +885,45 @@
       border-radius: 28px; padding: 20px 18px;
       transition: background-color .6s ease, color .6s ease;
     }
-    .tasks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .tasks-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .tasks-head h2 { margin: 0; font-size: 1.25rem; color: var(--task-ink); }
+    /* Contador y botón de limpiar, juntos a la derecha del título. */
+    .tasks-head-side { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
     /* Contador de tareas hechas, legible en los tres modos. */
-    .tasks-head .count { color: var(--task-muted); font-weight: 700; font-size: .92rem; }
+    .tasks-head .count { color: var(--task-muted); font-weight: 700; font-size: .92rem; white-space: nowrap; }
+    /* Limpiar la lista: discreto, con los colores de tarea de cada modo. */
+    /* Solo se ve si hay tareas; al pasar por encima usa la tarjeta del modo. */
+    .clear-tasks {
+      display: inline-flex; align-items: center; gap: 5px; flex: none;
+      min-height: 36px; padding: 6px 10px; border-radius: 999px;
+      color: var(--task-muted); font-size: .85rem; font-weight: 700;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .clear-tasks[hidden] { display: none; }
+    .clear-tasks svg { width: 15px; height: 15px; flex: none; }
+    .clear-tasks:hover { background: var(--task-card-bg); color: var(--task-card-ink); }
+    .clear-tasks:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 2px; }
+    /* Confirmación simple antes de borrar todas, en la tarjeta del modo. */
+    .clear-confirm {
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: var(--task-card-bg); color: var(--task-card-ink);
+      transition: background-color .6s ease, color .6s ease;
+    }
+    .clear-confirm[hidden] { display: none; }
+    .clear-confirm p { margin: 0; font-weight: 600; }
+    .clear-confirm .botones { display: flex; gap: 10px; margin-top: 12px; }
+    .clear-confirm button {
+      flex: 1; min-height: 46px; border-radius: 14px;
+      font-size: .95rem; font-weight: 800; padding: 8px 10px;
+    }
+    .clear-confirm .cancelar {
+      border: 2px solid var(--task-card-muted);
+      background: transparent; color: var(--task-card-ink);
+    }
+    .clear-confirm .cancelar:hover { background: var(--task-del-hover); }
+    /* Confirmar usa el color de tarea hecha de cada modo. */
+    .clear-confirm .confirmar { background: var(--task-done-bg); color: var(--task-done-ink); }
+    .clear-confirm button:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 2px; }
 
     /* Caja para añadir una tarea, teñida según el modo. */
     .add-task { display: flex; gap: 8px; margin-top: 14px; }
@@ -1742,7 +1777,22 @@
       <aside class="tasks" aria-label="Tareas">
         <div class="tasks-head">
           <h2 data-i18n="tasks">Tareas</h2>
-          <span class="count" id="taskCount"></span>
+          <div class="tasks-head-side">
+            <span class="count" id="taskCount"></span>
+            <!-- Limpiar toda la lista; solo se ve si hay tareas. -->
+            <button type="button" class="clear-tasks" id="clearTasksBtn" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
+              <span data-i18n="clearTasks">Limpiar</span>
+            </button>
+          </div>
+        </div>
+        <!-- Confirmación simple: primero se pregunta, luego se borra. -->
+        <div class="clear-confirm" id="clearConfirm" hidden>
+          <p data-i18n="clearTasksAsk">¿Borrar todas las tareas? Tu seguimiento no se toca.</p>
+          <div class="botones">
+            <button type="button" class="cancelar" id="clearCancelBtn" data-i18n="cancel">Cancelar</button>
+            <button type="button" class="confirmar" id="clearYesBtn" data-i18n="clearTasksYes">Sí, limpiar</button>
+          </div>
         </div>
         <!-- Caja para escribir una tarea nueva. -->
         <form class="add-task" id="addForm">
@@ -1887,6 +1937,8 @@
         seoFeat6: "Sincronización opcional con tu cuenta de Google",
         moreProjects: "Más proyectos MiCs", tapEnter: "Toca para entrar",
         tasks: "Tareas", emptyTasks: "Añade tu primera tarea.", addTask: "Añadir tarea…",
+        clearTasks: "Limpiar", clearTasksAsk: "¿Borrar todas las tareas? Tu seguimiento no se toca.",
+        clearTasksYes: "Sí, limpiar", clearTasksDone: "Lista de tareas limpia",
         focusTime: "¡A enfocarse!", breakTime: "A descansar.",
         repeatOff: "Bucle apagado", repeatAll: "Bucle: repetir ciclo", repeatOne: "Bucle: repetir esta fase",
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
@@ -1996,6 +2048,8 @@
         seoFeat6: "Optional sync with your Google account",
         moreProjects: "More MiCs projects", tapEnter: "Tap to enter",
         tasks: "Tasks", emptyTasks: "Add your first task.", addTask: "Add task…",
+        clearTasks: "Clear", clearTasksAsk: "Delete all tasks? Your tracking stays untouched.",
+        clearTasksYes: "Yes, clear", clearTasksDone: "Task list cleared",
         focusTime: "Time to focus!", breakTime: "Time for a break.",
         repeatOff: "Repeat off", repeatAll: "Repeat: full cycle", repeatOne: "Repeat: this phase",
         sound: "Sound when done", vibrate: "Vibrate when done",
@@ -2104,6 +2158,8 @@
         seoFeat6: "Synchronisation facultative avec ton compte Google",
         moreProjects: "Plus de projets MiCs", tapEnter: "Touche pour entrer",
         tasks: "Tâches", emptyTasks: "Ajoute ta première tâche.", addTask: "Ajouter une tâche…",
+        clearTasks: "Effacer", clearTasksAsk: "Supprimer toutes les tâches ? Ton suivi ne change pas.",
+        clearTasksYes: "Oui, effacer", clearTasksDone: "Liste de tâches effacée",
         focusTime: "À toi de te concentrer !", breakTime: "Pause.",
         repeatOff: "Boucle désactivée", repeatAll: "Boucle : répéter le cycle", repeatOne: "Boucle : répéter cette phase",
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
@@ -2212,6 +2268,8 @@
         seoFeat6: "Sincronizzazione facoltativa con il tuo account Google",
         moreProjects: "Altri progetti MiCs", tapEnter: "Tocca per entrare",
         tasks: "Attività", emptyTasks: "Aggiungi la tua prima attività.", addTask: "Aggiungi attività…",
+        clearTasks: "Svuota", clearTasksAsk: "Eliminare tutte le attività? Il monitoraggio resta invariato.",
+        clearTasksYes: "Sì, svuota", clearTasksDone: "Elenco attività svuotato",
         focusTime: "È ora di concentrarsi!", breakTime: "È ora di riposare.",
         repeatOff: "Ripetizione disattivata", repeatAll: "Ripetizione: ripeti il ciclo", repeatOne: "Ripetizione: ripeti questa fase",
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
@@ -2320,6 +2378,8 @@
         seoFeat6: "Sincronização opcional com a tua conta Google",
         moreProjects: "Mais projetos MiCs", tapEnter: "Toca para entrar",
         tasks: "Tarefas", emptyTasks: "Adiciona a tua primeira tarefa.", addTask: "Adicionar tarefa…",
+        clearTasks: "Limpar", clearTasksAsk: "Eliminar todas as tarefas? O teu acompanhamento não muda.",
+        clearTasksYes: "Sim, limpar", clearTasksDone: "Lista de tarefas limpa",
         focusTime: "Hora de te concentrares!", breakTime: "Hora de descansar.",
         repeatOff: "Repetição desligada", repeatAll: "Repetição: repetir o ciclo", repeatOne: "Repetição: repetir esta fase",
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
@@ -2428,6 +2488,8 @@
         seoFeat6: "Optionale Synchronisierung mit deinem Google-Konto",
         moreProjects: "Weitere MiCs-Projekte", tapEnter: "Tippe zum Starten",
         tasks: "Aufgaben", emptyTasks: "Füge deine erste Aufgabe hinzu.", addTask: "Aufgabe hinzufügen…",
+        clearTasks: "Leeren", clearTasksAsk: "Alle Aufgaben löschen? Dein Verlauf bleibt unverändert.",
+        clearTasksYes: "Ja, leeren", clearTasksDone: "Aufgabenliste geleert",
         focusTime: "Zeit, dich zu fokussieren!", breakTime: "Zeit für eine Pause.",
         repeatOff: "Wiederholung aus", repeatAll: "Wiederholung: Zyklus wiederholen", repeatOne: "Wiederholung: diese Phase wiederholen",
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
@@ -3598,6 +3660,9 @@
       var hechas = estado.tareas.filter(function (x) { return x.hecha; }).length;
       document.getElementById("taskCount").textContent =
         estado.tareas.length ? hechas + "/" + estado.tareas.length + " " + t("done") : "";
+      // Sin tareas no hay nada que limpiar: botón y confirmación se esconden.
+      document.getElementById("clearTasksBtn").hidden = !estado.tareas.length;
+      if (!estado.tareas.length) document.getElementById("clearConfirm").hidden = true;
 
       estado.tareas.forEach(function (tarea) {
         var li = document.createElement("li");
@@ -3672,18 +3737,67 @@
     }
 
     // Añade una tarea nueva desde la caja de texto.
+    // La nueva va primera, arriba de todo, también sobre las hechas.
+    // El resto conserva su orden manual, tal como estaba.
     document.getElementById("addForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var input = document.getElementById("taskInput");
       var texto = input.value.trim();
       if (!texto) return;
       var tarea = { id: Date.now() + Math.random(), titulo: texto, hecha: false, pomos: 0,
-                    orden: estado.tareas.length, modificadaEn: Date.now() };
-      estado.tareas.push(tarea);
+                    orden: 0, modificadaEn: Date.now() };
+      estado.tareas.unshift(tarea);
       if (!estado.tareaActual) estado.tareaActual = tarea.id;
       input.value = "";
+      // Se apunta la posición de cada una y se fecha el orden nuevo:
+      // así al recargar y al sincronizar con Drive la nueva sigue primera.
+      guardarOrden();
+      pintarTareas(); pintarActual();
+    });
+
+    // Limpiar la lista entera, con confirmación simple antes de borrar.
+    var clearTasksBtn = document.getElementById("clearTasksBtn");
+    var clearConfirm = document.getElementById("clearConfirm");
+    var clearCancelBtn = document.getElementById("clearCancelBtn");
+    var clearYesBtn = document.getElementById("clearYesBtn");
+
+    // Al tocar Limpiar solo se pregunta; aún no se borra nada.
+    clearTasksBtn.addEventListener("click", function () {
+      if (!estado.tareas.length) return;
+      clearConfirm.hidden = false;
+      // El foco va a Cancelar: lo seguro si se tocó sin querer.
+      clearCancelBtn.focus({ preventScroll: true });
+    });
+
+    // Cancelar esconde la pregunta y no toca ninguna tarea.
+    clearCancelBtn.addEventListener("click", function () {
+      clearConfirm.hidden = true;
+      clearTasksBtn.focus({ preventScroll: true });
+    });
+
+    // Escape dentro de la confirmación también cancela.
+    clearConfirm.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      clearConfirm.hidden = true;
+      clearTasksBtn.focus({ preventScroll: true });
+    });
+
+    // Confirmar borra todas las tareas. El seguimiento no se toca.
+    clearYesBtn.addEventListener("click", function () {
+      // Se apunta cada borrado: al fusionar con Drive no resucitan.
+      estado.tareas.forEach(function (tarea) { estado.tareasBorradas.push(tarea.id); });
+      if (estado.tareasBorradas.length > 500) {
+        estado.tareasBorradas.splice(0, estado.tareasBorradas.length - 500);
+      }
+      estado.tareas = [];
+      estado.tareaActual = null;
+      // La lista vacía es el orden nuevo, para que gane al sincronizar.
+      estado.ordenEn = Date.now();
+      clearConfirm.hidden = true;
       guardarDatos();
       pintarTareas(); pintarActual();
+      document.getElementById("taskInput").focus({ preventScroll: true });
+      avisar(t("clearTasksDone"));
     });
 
     // Menú desplegable: abrir y cerrar.
