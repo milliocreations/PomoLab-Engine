@@ -1017,11 +1017,11 @@
     /* Texto cuando aún no hay tareas. */
     .empty { color: var(--task-muted); text-align: center; padding: 22px 8px 10px; font-weight: 600; }
 
-    /* Columna de tareas: el recuadro y, debajo, los créditos. */
+    /* Columna de tareas: solo el recuadro. */
     .tasks-col { display: flex; flex-direction: column; min-width: 0; }
-    /* Créditos discretos bajo el recuadro, legibles en los 3 modos: */
-    /* crema suave sobre el fondo de cada modo, como el slogan. */
-    .credits { margin: 12px 0 0; text-align: center; flex: none; }
+    /* Firma centrada debajo de todo el bloque informativo, con aire. */
+    /* Crema suave sobre el fondo de cada modo, legible en los 3. */
+    .seo-info .credits { margin: 30px 0 0; text-align: center; }
     .credits a {
       color: rgba(254, 236, 229, .82); text-decoration: none;
       font-size: .88rem; font-weight: 600; letter-spacing: .02em;
@@ -1052,9 +1052,11 @@
       gap: clamp(20px, 3.5vw, 44px);
     }
     .seo-info h2 { margin: 0 0 10px; font-size: 1.18rem; line-height: 1.3; }
+    /* Textos justificados, sin partir palabras con guiones. */
     .seo-info p {
       margin: 0; color: var(--task-muted);
       font-size: .98rem; font-weight: 550; line-height: 1.65;
+      text-align: justify; hyphens: none;
     }
     /* Funciones en lista corta, con punto del color de cada modo. */
     .seo-info ul {
@@ -1063,7 +1065,10 @@
       color: var(--task-muted);
       font-size: .95rem; font-weight: 600; line-height: 1.5;
     }
-    .seo-info li { position: relative; padding-left: 18px; }
+    .seo-info li {
+      position: relative; padding-left: 18px;
+      text-align: justify; hyphens: none;
+    }
     .seo-info li::before {
       content: ""; position: absolute; left: 0; top: .52em;
       width: 7px; height: 7px; border-radius: 50%;
@@ -1777,7 +1782,7 @@
       </div>
     </section>
 
-    <!-- Columna de tareas: recuadro y créditos debajo. -->
+    <!-- Columna de tareas. -->
     <div class="tasks-col">
       <!-- Panel de tareas al costado del temporizador. -->
       <aside class="tasks" aria-label="Tareas">
@@ -1812,8 +1817,6 @@
         <ul class="task-list" id="taskList"></ul>
         <div class="empty" id="taskEmpty" data-i18n="emptyTasks">Añade tu primera tarea.</div>
       </aside>
-      <!-- Créditos bajo el recuadro de tareas, enlazados a la web. -->
-      <p class="credits"><a href="https://www.milliocreations.com">by Millio Creations • MiCs</a></p>
     </div>
   </main>
 
@@ -1834,17 +1837,19 @@
         <div>
           <h2 data-i18n="seoFeatTitle">Funciones</h2>
           <ul>
-            <li data-i18n="seoFeat1">Inicio automático o manual de cada tiempo</li>
-            <li data-i18n="seoFeat2">Tic-tac de madera en los últimos segundos</li>
-            <li data-i18n="seoFeat3">Timbre al terminar cada fase</li>
-            <li data-i18n="seoFeat4">Enfoque anclado: tu señal para concentrarte</li>
-            <li data-i18n="seoFeat5">6 idiomas</li>
-            <li data-i18n="seoFeat6">Sincronización opcional con tu cuenta de Google</li>
+            <li data-i18n="seoFeat1">6 idiomas</li>
+            <li data-i18n="seoFeat2">Enfoque anclado: tu señal para concentrarte</li>
+            <li data-i18n="seoFeat3">Inicio automático o manual de cada tiempo</li>
+            <li data-i18n="seoFeat4">Sincronización opcional con tu cuenta de Google</li>
+            <li data-i18n="seoFeat5">Tic-tac de madera en los últimos segundos</li>
+            <li data-i18n="seoFeat6">Timbre al terminar cada fase</li>
           </ul>
         </div>
       </div>
       <p class="seo-slogan" data-i18n="slogan">Enfócate. Descansa. Repite.</p>
     </div>
+    <!-- Firma debajo de todo, centrada y con aire, enlazada a la web. -->
+    <p class="credits"><a href="https://www.milliocreations.com">By Millio Creations • MiCs</a></p>
   </section>
 
   <!-- Ventana que muestra cada panel del menú. -->
@@ -1935,12 +1940,12 @@
         seoTechTitle: "¿Qué es la técnica Pomodoro?",
         seoTechText: "Trabajas 25 minutos y descansas 5. Tras cuatro pomodoros toca un descanso largo para recuperar fuerzas antes de seguir. Así el esfuerzo va en tramos cortos y el descanso también forma parte del trabajo.",
         seoFeatTitle: "Funciones",
-        seoFeat1: "Inicio automático o manual de cada tiempo",
-        seoFeat2: "Tic-tac de madera en los últimos segundos",
-        seoFeat3: "Timbre al terminar cada fase",
-        seoFeat4: "Enfoque anclado: tu señal para concentrarte",
-        seoFeat5: "6 idiomas",
-        seoFeat6: "Sincronización opcional con tu cuenta de Google",
+        seoFeat1: "6 idiomas",
+        seoFeat2: "Enfoque anclado: tu señal para concentrarte",
+        seoFeat3: "Inicio automático o manual de cada tiempo",
+        seoFeat4: "Sincronización opcional con tu cuenta de Google",
+        seoFeat5: "Tic-tac de madera en los últimos segundos",
+        seoFeat6: "Timbre al terminar cada fase",
         moreProjects: "Más proyectos MiCs", tapEnter: "Toca para entrar",
         tasks: "Tareas", emptyTasks: "Añade tu primera tarea.", addTask: "Añadir tarea…",
         clearTasks: "Limpiar", clearTasksAsk: "¿Borrar todas las tareas? Tu seguimiento no se toca.",
@@ -2046,12 +2051,12 @@
         seoTechTitle: "What is the Pomodoro technique?",
         seoTechText: "You work for 25 minutes and rest for 5. After four pomodoros comes a long break to recover before carrying on. Effort comes in short stretches, and resting is part of the work too.",
         seoFeatTitle: "Features",
-        seoFeat1: "Automatic or manual start for each phase",
-        seoFeat2: "Wooden tick-tock in the final seconds",
-        seoFeat3: "A bell when each phase ends",
-        seoFeat4: "Anchored focus: your signal to concentrate",
-        seoFeat5: "6 languages",
-        seoFeat6: "Optional sync with your Google account",
+        seoFeat1: "6 languages",
+        seoFeat2: "A bell when each phase ends",
+        seoFeat3: "Anchored focus: your signal to concentrate",
+        seoFeat4: "Automatic or manual start for each phase",
+        seoFeat5: "Optional sync with your Google account",
+        seoFeat6: "Wooden tick-tock in the final seconds",
         moreProjects: "More MiCs projects", tapEnter: "Tap to enter",
         tasks: "Tasks", emptyTasks: "Add your first task.", addTask: "Add task…",
         clearTasks: "Clear", clearTasksAsk: "Delete all tasks? Your tracking stays untouched.",
@@ -2156,12 +2161,12 @@
         seoTechTitle: "Qu'est-ce que la technique Pomodoro ?",
         seoTechText: "Tu travailles 25 minutes et tu te reposes 5 minutes. Après quatre pomodoros vient une longue pause pour récupérer avant de continuer. L'effort avance par petits tronçons, et le repos fait aussi partie du travail.",
         seoFeatTitle: "Fonctions",
-        seoFeat1: "Démarrage automatique ou manuel de chaque phase",
-        seoFeat2: "Tic-tac en bois dans les dernières secondes",
-        seoFeat3: "Une cloche à la fin de chaque phase",
-        seoFeat4: "Concentration ancrée : ton signal pour te concentrer",
-        seoFeat5: "6 langues",
-        seoFeat6: "Synchronisation facultative avec ton compte Google",
+        seoFeat1: "6 langues",
+        seoFeat2: "Concentration ancrée : ton signal pour te concentrer",
+        seoFeat3: "Démarrage automatique ou manuel de chaque phase",
+        seoFeat4: "Synchronisation facultative avec ton compte Google",
+        seoFeat5: "Tic-tac en bois dans les dernières secondes",
+        seoFeat6: "Une cloche à la fin de chaque phase",
         moreProjects: "Plus de projets MiCs", tapEnter: "Touche pour entrer",
         tasks: "Tâches", emptyTasks: "Ajoute ta première tâche.", addTask: "Ajouter une tâche…",
         clearTasks: "Effacer", clearTasksAsk: "Supprimer toutes les tâches ? Ton suivi ne change pas.",
@@ -2266,12 +2271,12 @@
         seoTechTitle: "Cos'è la tecnica Pomodoro?",
         seoTechText: "Lavori 25 minuti e riposi 5 minuti. Dopo quattro pomodori arriva una pausa lunga per recuperare le forze prima di continuare. Così lo sforzo va a tratti brevi e anche il riposo fa parte del lavoro.",
         seoFeatTitle: "Funzioni",
-        seoFeat1: "Avvio automatico o manuale di ogni fase",
-        seoFeat2: "Tic-tac di legno negli ultimi secondi",
+        seoFeat1: "6 lingue",
+        seoFeat2: "Avvio automatico o manuale di ogni fase",
         seoFeat3: "Campanella alla fine di ogni fase",
         seoFeat4: "Concentrazione ancorata: il tuo segnale per concentrarti",
-        seoFeat5: "6 lingue",
-        seoFeat6: "Sincronizzazione facoltativa con il tuo account Google",
+        seoFeat5: "Sincronizzazione facoltativa con il tuo account Google",
+        seoFeat6: "Tic-tac di legno negli ultimi secondi",
         moreProjects: "Altri progetti MiCs", tapEnter: "Tocca per entrare",
         tasks: "Attività", emptyTasks: "Aggiungi la tua prima attività.", addTask: "Aggiungi attività…",
         clearTasks: "Svuota", clearTasksAsk: "Eliminare tutte le attività? Il monitoraggio resta invariato.",
@@ -2376,12 +2381,12 @@
         seoTechTitle: "O que é a técnica Pomodoro?",
         seoTechText: "Trabalhas 25 minutos e descansas 5. Depois de quatro pomodoros vem um descanso longo para recuperar forças antes de continuar. Assim o esforço vai em trechos curtos e o descanso também faz parte do trabalho.",
         seoFeatTitle: "Funções",
-        seoFeat1: "Início automático ou manual de cada fase",
-        seoFeat2: "Tic-tac de madeira nos últimos segundos",
-        seoFeat3: "Campainha no fim de cada fase",
-        seoFeat4: "Foco ancorado: o teu sinal para te concentrares",
-        seoFeat5: "6 idiomas",
-        seoFeat6: "Sincronização opcional com a tua conta Google",
+        seoFeat1: "6 idiomas",
+        seoFeat2: "Campainha no fim de cada fase",
+        seoFeat3: "Foco ancorado: o teu sinal para te concentrares",
+        seoFeat4: "Início automático ou manual de cada fase",
+        seoFeat5: "Sincronização opcional com a tua conta Google",
+        seoFeat6: "Tic-tac de madeira nos últimos segundos",
         moreProjects: "Mais projetos MiCs", tapEnter: "Toca para entrar",
         tasks: "Tarefas", emptyTasks: "Adiciona a tua primeira tarefa.", addTask: "Adicionar tarefa…",
         clearTasks: "Limpar", clearTasksAsk: "Eliminar todas as tarefas? O teu acompanhamento não muda.",
@@ -2486,12 +2491,12 @@
         seoTechTitle: "Was ist die Pomodoro-Technik?",
         seoTechText: "Du arbeitest 25 Minuten und ruhst dich 5 Minuten aus. Nach vier Pomodoros kommt eine lange Pause, um neue Kraft zu sammeln, bevor es weitergeht. So kommt die Anstrengung in kurzen Abschnitten, und die Pause gehört auch zur Arbeit.",
         seoFeatTitle: "Funktionen",
-        seoFeat1: "Automatischer oder manueller Start jeder Phase",
-        seoFeat2: "Hölzernes Ticken in den letzten Sekunden",
+        seoFeat1: "6 Sprachen",
+        seoFeat2: "Automatischer oder manueller Start jeder Phase",
         seoFeat3: "Eine Glocke am Ende jeder Phase",
-        seoFeat4: "Verankerter Fokus: dein Signal zum Konzentrieren",
-        seoFeat5: "6 Sprachen",
-        seoFeat6: "Optionale Synchronisierung mit deinem Google-Konto",
+        seoFeat4: "Hölzernes Ticken in den letzten Sekunden",
+        seoFeat5: "Optionale Synchronisierung mit deinem Google-Konto",
+        seoFeat6: "Verankerter Fokus: dein Signal zum Konzentrieren",
         moreProjects: "Weitere MiCs-Projekte", tapEnter: "Tippe zum Starten",
         tasks: "Aufgaben", emptyTasks: "Füge deine erste Aufgabe hinzu.", addTask: "Aufgabe hinzufügen…",
         clearTasks: "Leeren", clearTasksAsk: "Alle Aufgaben löschen? Dein Verlauf bleibt unverändert.",
