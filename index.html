@@ -1312,7 +1312,7 @@
     .choice.active { border-color: var(--panel-active); }
     .choice.lang { min-height: 60px; background: var(--panel-soft); color: var(--panel-ink); font-size: 1.15rem; }
 
-    /* Automático o Manual, y la alarma elegida: dos pastillas,
+    /* Automático o Manual, y la alarma elegida: pastillas,
        la elegida rellena. El texto puede ir en dos líneas, sin
        partir palabras. */
     .choice.start-mode, .choice.alarma { min-height: 60px; background: var(--panel-soft); color: var(--panel-ink); font-size: 1.1rem; padding: 8px 10px; text-align: center; }
@@ -2137,9 +2137,10 @@
         focusTime: "¡A enfocarse!", breakTime: "A descansar.",
         repeatOff: "Bucle apagado", repeatAll: "Bucle: repetir ciclo", repeatOne: "Bucle: repetir esta fase",
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
-        // Sonido de alarma: timbre de colegio o cocina mecánica.
+        // Sonido de alarma: timbre de escuela, ladrido o campana.
         alarmSound: "Sonido de alarma",
-        alarmSchool: "Timbre de colegio", alarmKitchen: "Cocina",
+        alarmSchool: "Timbre de escuela", alarmDog: "Ladrido de perro",
+        alarmBell: "Campana",
         // Notificaciones del navegador, estimados y Google Tasks.
         notifications: "Notificaciones del navegador",
         notifOn: "Notificaciones activadas",
@@ -2285,9 +2286,10 @@
         focusTime: "Time to focus!", breakTime: "Time for a break.",
         repeatOff: "Repeat off", repeatAll: "Repeat: full cycle", repeatOne: "Repeat: this phase",
         sound: "Sound when done", vibrate: "Vibrate when done",
-        // Alarm sound: school bell or mechanical kitchen timer.
+        // Alarm sound: school bell, dog bark or bell.
         alarmSound: "Alarm sound",
-        alarmSchool: "School bell", alarmKitchen: "Kitchen",
+        alarmSchool: "School bell", alarmDog: "Dog bark",
+        alarmBell: "Bell",
         // Browser notifications, estimates and Google Tasks.
         notifications: "Browser notifications",
         notifOn: "Notifications on",
@@ -2432,9 +2434,10 @@
         focusTime: "À toi de te concentrer !", breakTime: "Pause.",
         repeatOff: "Boucle désactivée", repeatAll: "Boucle : répéter le cycle", repeatOne: "Boucle : répéter cette phase",
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
-        // Son de l'alarme : sonnerie d'école ou minuteur de cuisine mécanique.
+        // Son de l'alarme : sonnerie d'école, aboiement ou cloche.
         alarmSound: "Son de l'alarme",
-        alarmSchool: "Sonnerie d'école", alarmKitchen: "Cuisine",
+        alarmSchool: "Sonnerie d'école", alarmDog: "Aboiement de chien",
+        alarmBell: "Cloche",
         // Notifications du navigateur, estimations et Google Tasks.
         notifications: "Notifications du navigateur",
         notifOn: "Notifications activées",
@@ -2579,9 +2582,10 @@
         focusTime: "È ora di concentrarsi!", breakTime: "È ora di riposare.",
         repeatOff: "Ripetizione disattivata", repeatAll: "Ripetizione: ripeti il ciclo", repeatOne: "Ripetizione: ripeti questa fase",
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
-        // Suono dell'allarme: campanella della scuola o timer da cucina meccanico.
+        // Suono dell'allarme: campanella della scuola, abbaio o campana.
         alarmSound: "Suono dell'allarme",
-        alarmSchool: "Campanella della scuola", alarmKitchen: "Cucina",
+        alarmSchool: "Campanella della scuola", alarmDog: "Abbaio di cane",
+        alarmBell: "Campana",
         // Notifiche del browser, stime e Google Tasks.
         notifications: "Notifiche del browser",
         notifOn: "Notifiche attivate",
@@ -2726,9 +2730,10 @@
         focusTime: "Hora de te concentrares!", breakTime: "Hora de descansar.",
         repeatOff: "Repetição desligada", repeatAll: "Repetição: repetir o ciclo", repeatOne: "Repetição: repetir esta fase",
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
-        // Som do alarme: campainha da escola ou temporizador de cozinha mecânico.
+        // Som do alarme: campainha da escola, latido ou sino.
         alarmSound: "Som do alarme",
-        alarmSchool: "Campainha da escola", alarmKitchen: "Cozinha",
+        alarmSchool: "Campainha da escola", alarmDog: "Latido de cão",
+        alarmBell: "Sino",
         // Notificações do navegador, estimativas e Google Tasks.
         notifications: "Notificações do navegador",
         notifOn: "Notificações ativadas",
@@ -2873,9 +2878,10 @@
         focusTime: "Zeit, dich zu fokussieren!", breakTime: "Zeit für eine Pause.",
         repeatOff: "Wiederholung aus", repeatAll: "Wiederholung: Zyklus wiederholen", repeatOne: "Wiederholung: diese Phase wiederholen",
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
-        // Alarmton: Schulglocke oder mechanischer Küchenwecker.
+        // Alarmton: Schulglocke, Hundebellen oder Glocke.
         alarmSound: "Alarmton",
-        alarmSchool: "Schulglocke", alarmKitchen: "Küche",
+        alarmSchool: "Schulglocke", alarmDog: "Hundebellen",
+        alarmBell: "Glocke",
         // Browser-Benachrichtigungen, Schätzungen und Google Tasks.
         notifications: "Browser-Benachrichtigungen",
         notifOn: "Benachrichtigungen an",
@@ -3015,7 +3021,7 @@
       ciclo: 0,
       sonido: true,
       // Qué alarma suena al terminar: "colegio" (el timbre de
-      // siempre) o "cocina" (temporizador mecánico de cocina).
+      // escuela de siempre), "perro" (ladrido) o "campana".
       alarma: "colegio",
       vibrar: true,
       // Avisos del navegador al terminar cada fase. Apagados hasta
@@ -3257,7 +3263,12 @@
       if (datos.bucle >= 0 && datos.bucle <= 2) estado.bucle = datos.bucle;
       if (typeof datos.automatico === "boolean") estado.automatico = datos.automatico;
       if (typeof datos.sonido === "boolean") estado.sonido = datos.sonido;
-      if (datos.alarma === "colegio" || datos.alarma === "cocina") estado.alarma = datos.alarma;
+      if (["colegio", "perro", "campana"].indexOf(datos.alarma) >= 0) {
+        estado.alarma = datos.alarma;
+      } else if (datos.alarma === "cocina") {
+        // La antigua alarma de cocina ya no existe: vuelve el timbre.
+        estado.alarma = "colegio";
+      }
       if (typeof datos.vibrar === "boolean") estado.vibrar = datos.vibrar;
       if (typeof datos.notificaciones === "boolean") estado.notificaciones = datos.notificaciones;
       if (typeof datos.googleListaId === "string" && datos.googleListaId) {
@@ -3684,50 +3695,119 @@
       fuente.stop(cuando + 0.04);
     }
 
-    // Un golpe de la alarma de cocina: el martillito del
-    // temporizador mecánico pega en su campana pequeña y
-    // redonda. Suena más aguda y limpia que el timbre de
-    // colegio, con un ding que tarda un poco en apagarse,
-    // y los golpes van más espaciados, unos 13 por segundo.
-    function golpeCocina(ctx, destino, ruido, cuando, fuerza) {
+    // Un toque de campana grande: el badajo pega una vez y el
+    // sonido se queda flotando, apagándose despacio. Suenan
+    // varias notas a la vez que no encajan como en un piano:
+    // la grave de fondo, la principal, una tercera menor que
+    // le da el carácter serio y brillos agudos encima. Esa
+    // mezcla es lo que el oído reconoce como campana.
+    function golpeCampana(ctx, destino, ruido, cuando, fuerza) {
       // [frecuencia, volumen, cuánto tarda en apagarse]
-      // La nota principal es aguda y las demás no son múltiplos
-      // exactos: esa mezcla es el brillo de una campana pequeña.
       var parciales = [
-        [2349, 0.55, 0.32], [3520, 0.28, 0.22],
-        [4698, 0.16, 0.14], [6270, 0.07, 0.08]
+        [220, 0.30, 2.4], [440, 0.50, 1.8], [523, 0.22, 1.2],
+        [660, 0.14, 0.9], [880, 0.32, 1.0], [1320, 0.10, 0.5],
+        [1760, 0.06, 0.3]
       ];
-      // Cada golpe suena un pelín distinto, como el martillo
+      // Cada toque suena un pelín distinto, como el badajo
       // de verdad, que nunca pega dos veces igual.
-      var desafino = 1 + (Math.random() - 0.5) * 0.006;
+      var desafino = 1 + (Math.random() - 0.5) * 0.004;
       parciales.forEach(function (par) {
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.value = par[0] * desafino;
-        // Ataque casi instantáneo, como el golpe del martillo,
-        // y caída suave: el ding se queda sonando un poco.
+        // Ataque casi instantáneo, como el golpe del badajo,
+        // y caída muy lenta: las notas graves aguantan más.
         gain.gain.setValueAtTime(0.0001, cuando);
-        gain.gain.exponentialRampToValueAtTime(par[1] * fuerza, cuando + 0.002);
+        gain.gain.exponentialRampToValueAtTime(par[1] * fuerza, cuando + 0.004);
         gain.gain.exponentialRampToValueAtTime(0.0001, cuando + par[2]);
         osc.connect(gain); gain.connect(destino);
         osc.start(cuando);
         osc.stop(cuando + par[2] + 0.03);
       });
-      // El chasquido del martillo al pegar: un ruidito corto
-      // y muy agudo encima del ding, para que suene a metal.
+      // El golpe seco del badajo al pegar: un ruidito corto
+      // encima de las notas, para que suene a metal pesado.
       var fuente = ctx.createBufferSource();
       fuente.buffer = ruido;
       var filtro = ctx.createBiquadFilter();
       filtro.type = "bandpass";
-      filtro.frequency.value = 5200;
-      filtro.Q.value = 1.2;
+      filtro.frequency.value = 2400;
+      filtro.Q.value = 1.0;
       var gainRuido = ctx.createGain();
-      gainRuido.gain.setValueAtTime(0.06 * fuerza, cuando);
-      gainRuido.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.02);
+      gainRuido.gain.setValueAtTime(0.05 * fuerza, cuando);
+      gainRuido.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.03);
       fuente.connect(filtro); filtro.connect(gainRuido); gainRuido.connect(destino);
       fuente.start(cuando);
-      fuente.stop(cuando + 0.035);
+      fuente.stop(cuando + 0.045);
+    }
+
+    // Un ladrido de perro, hecho por síntesis: una voz áspera
+    // cuyo tono sube de golpe y cae, como el "¡guau!", pasada
+    // por dos filtros que imitan la garganta y la boca del
+    // perro. Encima va el soplido de aire del ladrido.
+    function ladridoPerro(ctx, destino, ruido, cuando, fuerza) {
+      // Cada ladrido sale un poco distinto, como los de verdad.
+      var tono = 1 + (Math.random() - 0.5) * 0.12;
+      // La voz: onda de sierra, rica en armónicos, con el tono
+      // que sube rápido al abrir la boca y cae al cerrarla.
+      var osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(340 * tono, cuando);
+      osc.frequency.exponentialRampToValueAtTime(560 * tono, cuando + 0.035);
+      osc.frequency.exponentialRampToValueAtTime(190 * tono, cuando + 0.16);
+      // Rugosidad: la onda se recorta un poco, como una voz
+      // forzada, para que no suene a instrumento limpio.
+      var recorte = ctx.createWaveShaper();
+      var curva = new Float32Array(256);
+      for (var i = 0; i < 256; i++) {
+        var x = i / 127.5 - 1;
+        curva[i] = Math.tanh(2.2 * x);
+      }
+      recorte.curve = curva;
+      osc.connect(recorte);
+      // Envolvente del ladrido: entra de golpe, aguanta un
+      // instante y se apaga en unas dos décimas de segundo.
+      var envolvente = ctx.createGain();
+      envolvente.gain.setValueAtTime(0.0001, cuando);
+      envolvente.gain.exponentialRampToValueAtTime(0.95 * fuerza, cuando + 0.012);
+      envolvente.gain.exponentialRampToValueAtTime(0.55 * fuerza, cuando + 0.07);
+      envolvente.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.21);
+      envolvente.connect(destino);
+      // La garganta y la boca: dos filtros que dejan pasar
+      // sobre todo dos zonas de frecuencias, las que dan el
+      // color de "guau", más un camino grave para el cuerpo.
+      [[720, 1.0, 0.9], [1180, 1.4, 0.55]].forEach(function (f) {
+        var filtro = ctx.createBiquadFilter();
+        filtro.type = "bandpass";
+        filtro.frequency.value = f[0] * tono;
+        filtro.Q.value = f[1];
+        var gain = ctx.createGain();
+        gain.gain.value = f[2];
+        recorte.connect(filtro); filtro.connect(gain); gain.connect(envolvente);
+      });
+      var grave = ctx.createBiquadFilter();
+      grave.type = "lowpass";
+      grave.frequency.value = 500 * tono;
+      var gainGrave = ctx.createGain();
+      gainGrave.gain.value = 0.5;
+      recorte.connect(grave); grave.connect(gainGrave); gainGrave.connect(envolvente);
+      osc.start(cuando);
+      osc.stop(cuando + 0.24);
+      // El soplido: un golpe de aire corto y ruidoso encima
+      // de la voz, como el que sale con cada ladrido.
+      var fuente = ctx.createBufferSource();
+      fuente.buffer = ruido;
+      var filtroAire = ctx.createBiquadFilter();
+      filtroAire.type = "bandpass";
+      filtroAire.frequency.value = 1600 * tono;
+      filtroAire.Q.value = 0.8;
+      var gainAire = ctx.createGain();
+      gainAire.gain.setValueAtTime(0.0001, cuando);
+      gainAire.gain.exponentialRampToValueAtTime(0.25 * fuerza, cuando + 0.01);
+      gainAire.gain.exponentialRampToValueAtTime(0.0001, cuando + 0.09);
+      fuente.connect(filtroAire); filtroAire.connect(gainAire); gainAire.connect(destino);
+      fuente.start(cuando);
+      fuente.stop(cuando + 0.11);
     }
 
     // Clic corto al iniciar, si el sonido está encendido. Es un
@@ -3754,22 +3834,23 @@
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
-    // Tic-tac en la cuenta atrás, si el sonido está encendido.
-    // Alterna en el 5, el 3 y el 1 (tic) y en el 4 y el 2 (tac).
-    // Al acabar el Pomodoro suena a madera, más grave y seco.
-    // Al acabar un descanso se queda el tic-tac de reloj actual.
+    // Cuenta atrás en los últimos 5 segundos, si el sonido está
+    // encendido. Al acabar el Pomodoro, tic-tac de madera: tic
+    // en el 5, el 3 y el 1, tac en el 4 y el 2. Al acabar un
+    // descanso, corto o largo, un ding de temporizador de
+    // horno por segundo, y solo ahí: nunca en el Pomodoro.
     // Así notas sin mirar qué tiempo está a punto de terminar.
     function pitidoCuentaAtras(segundo, modo) {
       if (!estado.sonido) return;
       var ctx = prepararAudio();
       if (!ctx) return;
       try {
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
         var ahora = ctx.currentTime;
         var esTic = segundo % 2 === 1;
         var esPomodoro = modo === "pomodoro";
         if (esPomodoro) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
           // Madera: golpe seco y corto, 700 Hz el tic y
           // 520 Hz el tac. El tono cae un poco al golpear,
           // como una pieza de madera hueca.
@@ -3784,29 +3865,41 @@
           osc.start(ahora);
           osc.stop(ahora + 0.11);
         } else {
-          // Descansos: el tic-tac de reloj de siempre, agudo
-          // en el tic (1750 Hz) y más grave en el tac (1175 Hz).
-          osc.type = "triangle";
-          osc.frequency.value = esTic ? 1750 : 1175;
-          // Golpe seco y cortito, como la aguja de un reloj:
-          // entra de golpe y se apaga enseguida.
-          gain.gain.setValueAtTime(0.0001, ahora);
-          gain.gain.exponentialRampToValueAtTime(0.34, ahora + 0.003);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.055);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ahora);
-          osc.stop(ahora + 0.07);
+          // Descansos: ding de temporizador de horno, una
+          // campanita pequeña y brillante que se apaga sola
+          // antes del siguiente segundo. La nota principal
+          // es aguda y las demás no son múltiplos exactos:
+          // ese brillo es el del ding metálico del horno.
+          // [frecuencia, volumen, cuánto tarda en apagarse]
+          [[1760, 0.34, 0.75], [2637, 0.16, 0.5],
+           [3520, 0.09, 0.32], [5274, 0.035, 0.18]].forEach(function (par) {
+            var nota = ctx.createOscillator();
+            var gainNota = ctx.createGain();
+            nota.type = "sine";
+            nota.frequency.value = par[0];
+            // Ataque casi instantáneo, como el martillito
+            // que pega en la campanita, y caída suave.
+            gainNota.gain.setValueAtTime(0.0001, ahora);
+            gainNota.gain.exponentialRampToValueAtTime(par[1], ahora + 0.002);
+            gainNota.gain.exponentialRampToValueAtTime(0.0001, ahora + par[2]);
+            nota.connect(gainNota); gainNota.connect(ctx.destination);
+            nota.start(ahora);
+            nota.stop(ahora + par[2] + 0.03);
+          });
         }
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
 
     // Alarma al terminar, si el sonido está encendido: la
-    // elegida en Ajustes, timbre de colegio (el eléctrico de
-    // salir al recreo, con golpes rapidísimos) o cocina (el
-    // temporizador mecánico, más agudo y espaciado).
+    // elegida en Ajustes. Timbre de escuela, el eléctrico de
+    // salir al recreo, con golpes rapidísimos; ladrido de
+    // perro, un "¡guau!" tras otro; o campana, toques graves
+    // y espaciados que se quedan sonando. Todos hechos por
+    // síntesis, sin ningún audio grabado.
     // Fin de pomodoro: alarma completa, unos 2,5 segundos.
-    // Fin de descanso: la misma alarma, pero corta, unos
-    // 1,2 segundos, para distinguirla sin mirar.
+    // Fin de descanso: la misma alarma, pero más corta, para
+    // distinguirla sin mirar. La campana dura un poco más en
+    // ambos casos, porque cada toque necesita su aire.
     // Vista previa al elegirla en Ajustes: suena aunque el
     // sonido esté apagado, porque la pediste tú al tocarla,
     // y un poco más corta para no esperar tanto.
@@ -3818,8 +3911,13 @@
       if (!ctx) return;
       try {
         var esPomodoro = modoTerminado !== "short" && modoTerminado !== "long";
-        var duracion = vistaPrevia ? 1.6 : (esPomodoro ? 2.5 : 1.2);
-        var esCocina = estado.alarma === "cocina";
+        var alarma = estado.alarma;
+        var duracion;
+        if (alarma === "campana") {
+          duracion = vistaPrevia ? 1.9 : (esPomodoro ? 2.6 : 1.8);
+        } else {
+          duracion = vistaPrevia ? 1.6 : (esPomodoro ? 2.5 : 1.2);
+        }
         var inicio = ctx.currentTime + 0.03;
 
         // El limitador aplasta los picos de cada golpe y la
@@ -3837,31 +3935,47 @@
         salida.connect(ctx.destination);
 
         // La alarma entra de golpe, se mantiene fuerte todo
-        // el rato y se apaga suave al final, como cuando el
-        // timbre deja de sonar.
+        // el rato y se apaga suave al final. La campana se
+        // apaga más despacio, para no cortar su último toque.
+        var fundido = alarma === "campana" ? 0.4 : 0.18;
         var envolvente = ctx.createGain();
         envolvente.gain.setValueAtTime(0.0001, inicio);
         envolvente.gain.exponentialRampToValueAtTime(1, inicio + 0.015);
-        envolvente.gain.setValueAtTime(1, inicio + duracion - 0.18);
+        envolvente.gain.setValueAtTime(1, inicio + duracion - fundido);
         envolvente.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
         envolvente.connect(limitador);
 
-        // Un trocito de ruido para el chasquido del martillo.
-        var ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.04), ctx.sampleRate);
+        // Un trocito de ruido para los chasquidos del martillo,
+        // del badajo y del soplido del ladrido.
+        var ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.25), ctx.sampleRate);
         var datosRuido = ruido.getChannelData(0);
         for (var n = 0; n < datosRuido.length; n++) datosRuido[n] = Math.random() * 2 - 1;
 
-        // Golpes sin parar: unos 27 por segundo en el timbre
-        // de colegio y unos 13 en la cocina, alternando un
-        // golpe fuerte y uno un poco más flojo, como el
-        // rebote del martillo de verdad.
-        var separacion = esCocina ? 1 / 13 : 1 / 27;
-        var golpe = esCocina ? golpeCocina : golpeTimbre;
-        var golpes = Math.floor((duracion - 0.05) / separacion);
-        for (var i = 0; i < golpes; i++) {
-          var fuerza = (i % 2 === 0 ? 1 : (esCocina ? 0.78 : 0.86))
-            * (0.92 + Math.random() * 0.08);
-          golpe(ctx, envolvente, ruido, inicio + i * separacion, fuerza);
+        if (alarma === "campana") {
+          // Toques espaciados: uno cada 0,8 segundos, dejando
+          // que cada uno se apague sobre el siguiente.
+          for (var t = 0; t < duracion - 0.5; t += 0.8) {
+            golpeCampana(ctx, envolvente, ruido, inicio + t, 1);
+          }
+        } else if (alarma === "perro") {
+          // Ladridos seguidos, uno cada 0,36 segundos, con la
+          // fuerza variando un poco, como un perro que avisa.
+          var ladridos = Math.floor((duracion - 0.25) / 0.36) + 1;
+          for (var l = 0; l < ladridos; l++) {
+            ladridoPerro(ctx, envolvente, ruido, inicio + l * 0.36,
+              0.9 + Math.random() * 0.15);
+          }
+        } else {
+          // Timbre de escuela: golpes sin parar, unos 27 por
+          // segundo, alternando un golpe fuerte y uno un poco
+          // más flojo, como el rebote del martillo de verdad.
+          var separacion = 1 / 27;
+          var golpes = Math.floor((duracion - 0.05) / separacion);
+          for (var i = 0; i < golpes; i++) {
+            var fuerza = (i % 2 === 0 ? 1 : 0.86)
+              * (0.92 + Math.random() * 0.08);
+            golpeTimbre(ctx, envolvente, ruido, inicio + i * separacion, fuerza);
+          }
         }
       } catch (e) { /* Sin sonido no pasa nada. */ }
     }
@@ -4918,9 +5032,9 @@
         opcionesAjustes.push({ etiqueta: t("startMode"), nodos: [etiquetaInicio, inicios, pistaInicio] });
         opcionesAjustes.push({ etiqueta: t("sound"), nodos: [filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(true); if (v) sonar("pomodoro"); })] });
         opcionesAjustes.push({ etiqueta: t("vibrate"), nodos: [filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; guardarDatos(true); })] });
-        // Sonido de alarma: timbre de colegio o cocina. Al
-        // elegir una suena su vista previa y queda guardada,
-        // también en Drive, como el resto de ajustes.
+        // Sonido de alarma: timbre de escuela, ladrido de
+        // perro o campana. Al elegir uno suena su vista previa
+        // y queda guardado, también en Drive, como el resto.
         var etiquetaAlarma = document.createElement("p");
         etiquetaAlarma.className = "group-label";
         etiquetaAlarma.style.marginTop = "8px";
@@ -4929,8 +5043,9 @@
         alarmas.className = "choices";
         alarmas.setAttribute("role", "group");
         alarmas.setAttribute("aria-label", t("alarmSound"));
-        // Las dos alarmas también en orden alfabético.
-        [["colegio", t("alarmSchool")], ["cocina", t("alarmKitchen")]]
+        // Las tres alarmas también en orden alfabético.
+        [["colegio", t("alarmSchool")], ["perro", t("alarmDog")],
+         ["campana", t("alarmBell")]]
           .sort(function (a, b) { return a[1].localeCompare(b[1], estado.idioma); })
           .forEach(function (opcion) {
           var b = document.createElement("button");
