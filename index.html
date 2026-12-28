@@ -4669,6 +4669,32 @@
       pintarTareas(); pintarActual();
     }
 
+    // Al finalizar una tarea, la siguiente pendiente sube sola:
+    // ocupa el sitio de la terminada en la lista y queda como
+    // tarea actual, la que se ve bajo el temporizador.
+    // Si no queda ninguna pendiente, ya no hay tarea actual.
+    // Devuelve si la lista cambió de orden.
+    function subirSiguiente(terminada) {
+      var i = estado.tareas.indexOf(terminada);
+      var siguiente = null;
+      // La siguiente es la primera pendiente debajo de la terminada.
+      for (var j = i + 1; j < estado.tareas.length; j++) {
+        if (!estado.tareas[j].hecha) { siguiente = estado.tareas[j]; break; }
+      }
+      // Si debajo no hay ninguna, sube la primera pendiente de arriba.
+      if (!siguiente) {
+        siguiente = estado.tareas.find(function (x) { return !x.hecha; }) || null;
+      }
+      if (!siguiente) { estado.tareaActual = null; return false; }
+      estado.tareaActual = siguiente.id;
+      var k = estado.tareas.indexOf(siguiente);
+      // Si ya estaba por encima, no se mueve: solo queda actual.
+      if (k <= i) return false;
+      estado.tareas.splice(k, 1);
+      estado.tareas.splice(i, 0, siguiente);
+      return true;
+    }
+
     function pintarTareas() {
       // Si una tarea marcada ya no existe (sincronización), sale
       // de la selección; sin tareas, la selección se cierra sola.
@@ -4730,8 +4756,39 @@
           e.stopPropagation();
           tarea.hecha = !tarea.hecha;
           tarea.modificadaEn = Date.now();
-          guardarDatos();
+          // Solo al finalizar: la siguiente pendiente sube sola
+          // y queda como actual. Al desmarcar no se toca nada.
+          var subio = tarea.hecha ? subirSiguiente(tarea) : false;
+          // Si cambió el orden, se guarda como orden nuevo para
+          // que al recargar y al sincronizar siga arriba.
+          if (subio) guardarOrden(); else guardarDatos();
+          // Antes de repintar se apunta dónde estaba cada tarjeta:
+          // así la que sube se desliza hasta su sitio, no salta.
+          var suave = subio
+            && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var antes = {};
+          if (suave) listaTareas.querySelectorAll(".task").forEach(function (otra) {
+            antes[otra.dataset.id] = otra.getBoundingClientRect().top;
+          });
           pintarTareas(); pintarActual();
+          if (suave) listaTareas.querySelectorAll(".task").forEach(function (otra) {
+            var delta = (antes[otra.dataset.id] || 0)
+              - otra.getBoundingClientRect().top;
+            if (!delta) return;
+            otra.style.transition = "none";
+            otra.style.transform = "translateY(" + delta + "px)";
+            // La que sube pasa por encima de las demás al deslizarse.
+            if (delta > 0) { otra.style.position = "relative"; otra.style.zIndex = "2"; }
+            requestAnimationFrame(function () {
+              otra.style.transition = "transform .28s ease";
+              otra.style.transform = "";
+              setTimeout(function () {
+                otra.style.transition = "";
+                otra.style.position = "";
+                otra.style.zIndex = "";
+              }, 300);
+            });
+          });
           // Si vino de Google Tasks, allí también queda completada
           // (o pendiente otra vez, si la desmarcaste).
           sincronizarEstadoGoogle(tarea);
