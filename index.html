@@ -209,6 +209,10 @@
       /* Borde fino crema: separa el tomate coral del fondo coral. */
       --pomi-borde: var(--crema);
       --pomi-sombra: rgba(60, 6, 4, .22);
+      /* Ancho del panel de tareas: lo gradúa cada usuario. */
+      /* 348px de partida; el código lo cambia al arrastrar */
+      /* el borde del panel o desde Ajustes, y queda guardado. */
+      --ancho-tareas: 348px;
     }
 
     /* Un solo aspecto: siempre el coral de Emilio; solo el modo tiñe el fondo. */
@@ -824,7 +828,11 @@
     main {
       max-width: 1280px; margin: 0 auto; width: 100%;
       padding: 6px clamp(14px, 3vw, 36px) 26px;
-      display: grid; grid-template-columns: minmax(0, 1fr) 348px;
+      /* La columna de tareas mide lo que gradúe el usuario: */
+      /* entre 280 y 560px, y nunca más del 46% de la pantalla, */
+      /* para que el temporizador siempre se lea bien. */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(280px, var(--ancho-tareas), min(560px, 46vw));
       gap: clamp(18px, 3vw, 40px); align-items: center;
     }
 
@@ -968,6 +976,39 @@
     .clear-confirm .confirmar { background: var(--task-done-bg); color: var(--task-done-ink); }
     .clear-confirm button:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 2px; }
 
+    /* Barra de selección múltiple: sale al mantener pulsada una tarea. */
+    /* X para salir, cuántas van marcadas, Todas y la papelera. */
+    /* Va en la tarjeta del modo, legible en Pomodoro, corto y largo. */
+    .selection-bar {
+      display: flex; align-items: center; gap: 4px;
+      padding: 6px 8px; border-radius: 16px;
+      background: var(--task-card-bg); color: var(--task-card-ink);
+      transition: background-color .6s ease, color .6s ease;
+    }
+    .selection-bar[hidden] { display: none; }
+    .selection-bar button {
+      min-height: 40px; border-radius: 12px; padding: 6px 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--task-card-ink);
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .selection-bar button:hover { background: var(--task-del-hover); }
+    .selection-bar button:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 1px; }
+    .selection-bar .sel-close { width: 40px; padding: 6px; flex: none; }
+    .selection-bar .sel-close svg { width: 20px; height: 20px; }
+    .selection-bar .sel-count {
+      flex: 1; min-width: 0; font-weight: 800; padding-left: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .selection-bar .sel-all { font-size: .9rem; flex: none; }
+    /* Papelera en burdeos, como en la captura, sobre la tarjeta clara. */
+    .selection-bar .sel-delete { width: 44px; padding: 6px; flex: none; color: var(--burdeos); }
+    .selection-bar .sel-delete svg { width: 21px; height: 21px; }
+    .selection-bar .sel-delete:disabled { opacity: .35; cursor: default; }
+    .selection-bar .sel-delete:disabled:hover { background: transparent; }
+    /* En selección la cabecera normal se esconde: manda la barra. */
+    .tasks.selecting .tasks-head { display: none; }
+
     /* Caja para añadir una tarea, teñida según el modo. */
     .add-task { display: flex; gap: 8px; margin-top: 14px; }
     .add-task input {
@@ -1022,8 +1063,8 @@
       border: 3px solid transparent;
       /* Al arrastrar no se selecciona el texto ni sale el menú del móvil. */
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-      /* Deslizar sobre el recuadro sigue haciendo scroll; el arrastre */
-      /* con dedo empieza al mantener pulsado o desde el asa. */
+      /* Deslizar sobre el recuadro sigue haciendo scroll; con dedo se */
+      /* arrastra desde el asa y mantener pulsado abre la selección. */
       touch-action: pan-y;
       transition: background-color .6s ease, color .6s ease, border-color .3s ease;
     }
@@ -1086,6 +1127,29 @@
     .task .task-menu:hover { background: var(--task-del-hover); color: var(--task-card-ink); }
     .task .task-menu:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 1px; }
     .task .task-menu svg { width: 20px; height: 20px; }
+    /* Casilla cuadrada de selección múltiple: solo se ve en ese modo, */
+    /* en lugar del asa, el círculo de hecha y los tres puntos. */
+    .task .select-box { display: none; }
+    .tasks.selecting .task .drag-handle,
+    .tasks.selecting .task .check,
+    .tasks.selecting .task .task-menu { display: none; }
+    .tasks.selecting .task .select-box {
+      display: grid; place-items: center; flex: none; padding: 0;
+      width: 30px; height: 30px; min-height: 30px; border-radius: 8px;
+      border: 2.5px solid var(--task-card-muted);
+      background: transparent; color: transparent;
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .tasks.selecting .task .select-box svg { width: 18px; height: 18px; }
+    .tasks.selecting .task .select-box:focus-visible {
+      outline: 3px solid var(--task-selected); outline-offset: 2px;
+    }
+    /* Marcada: casilla en el color de contraste del modo y borde. */
+    .tasks.selecting .task.picked .select-box {
+      background: var(--task-done-bg); border-color: var(--task-done-bg);
+      color: var(--task-done-ink);
+    }
+    .task.picked { border-color: var(--task-selected); }
     /* Texto cuando aún no hay tareas. */
     .empty { color: var(--task-muted); text-align: center; padding: 22px 8px 10px; font-weight: 600; }
     /* Resumen discreto bajo la lista: pomodoros que quedan y hora de fin. */
@@ -1098,8 +1162,32 @@
     }
     .task-summary[hidden] { display: none; }
 
-    /* Columna de tareas: solo el recuadro. */
-    .tasks-col { display: flex; flex-direction: column; min-width: 0; }
+    /* Columna de tareas: el recuadro y su asa de ancho. */
+    .tasks-col { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    /* Asa en el borde izquierdo del panel: se arrastra para */
+    /* graduar el ancho de las tarjetas, como una ventana. */
+    /* Va en la tarjeta del modo, legible en los tres modos. */
+    .tasks-resize {
+      position: absolute; left: -15px; top: 50%; z-index: 5;
+      transform: translateY(-50%);
+      width: 30px; height: 76px; min-height: 76px; padding: 0;
+      display: grid; place-items: center; border-radius: 999px;
+      background: var(--task-card-bg); color: var(--task-card-muted);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+      cursor: ew-resize; touch-action: none;
+      transition: background-color .6s ease, color .2s ease;
+    }
+    .tasks-resize svg { width: 18px; height: 18px; }
+    .tasks-resize:hover { color: var(--task-card-ink); }
+    .tasks-resize:focus-visible { outline: 3px solid var(--task-selected); outline-offset: 2px; }
+    /* Mientras se gradúa, el cursor manda en toda la página */
+    /* y no se selecciona texto sin querer. */
+    body.graduando-tareas, body.graduando-tareas * {
+      cursor: ew-resize !important; user-select: none !important;
+    }
+    /* En móvil y tablet las tareas van debajo y ya ocupan */
+    /* todo el ancho: ahí no hay asa que arrastrar. */
+    @media (max-width: 900px) { .tasks-resize { display: none; } }
     /* Firma centrada debajo de todo el bloque informativo, con aire. */
     /* Crema suave sobre el fondo de cada modo, legible en los 3. */
     .seo-info .credits { margin: 30px 0 0; text-align: center; }
@@ -1396,6 +1484,20 @@
     }
     /* Explicación corta bajo Automático / Manual. */
     .sheet .start-hint { margin: 10px 0 4px; color: var(--panel-muted); font-size: .95rem; }
+    /* Graduador del ancho de las tarjetas, en Ajustes: */
+    /* deslizar y ver el número; también se arrastra el borde. */
+    .sheet .ancho-fila {
+      display: flex; align-items: center; gap: 12px; margin-top: 6px;
+    }
+    .sheet .ancho-fila input[type="range"] {
+      flex: 1; min-width: 0; height: 40px; margin: 0;
+      accent-color: var(--panel-accent); cursor: pointer;
+    }
+    .sheet .ancho-valor {
+      flex: none; min-width: 64px; text-align: right;
+      font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--panel-muted);
+    }
 
     /* Opciones de fuente del reloj, con su muestra de números. */
     .choice.font-choice { background: var(--panel-soft); color: var(--panel-ink); }
@@ -2029,8 +2131,17 @@
 
     <!-- Columna de tareas. -->
     <div class="tasks-col">
+      <!-- Asa para graduar el ancho de las tarjetas: se arrastra -->
+      <!-- el borde del panel; con teclado, flechas izquierda/derecha -->
+      <!-- y doble clic para volver al ancho de partida. -->
+      <button type="button" class="tasks-resize" id="tasksResize"
+              role="slider" aria-label="Ancho de las tarjetas de tareas"
+              title="Ancho de las tarjetas de tareas"
+              aria-valuemin="280" aria-valuemax="560" aria-valuenow="348">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6"/></svg>
+      </button>
       <!-- Panel de tareas al costado del temporizador. -->
-      <aside class="tasks" aria-label="Tareas">
+      <aside class="tasks" id="tasksPanel" aria-label="Tareas">
         <div class="tasks-head">
           <h2 data-i18n="tasks">Tareas</h2>
           <div class="tasks-head-side">
@@ -2040,6 +2151,26 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
               <span data-i18n="clearTasks">Limpiar</span>
             </button>
+          </div>
+        </div>
+        <!-- Selección múltiple: sale al mantener pulsada una tarea. -->
+        <!-- X para salir, cuántas van marcadas, Todas y papelera. -->
+        <div class="selection-bar" id="selectionBar" hidden>
+          <button type="button" class="sel-close" id="selCloseBtn" aria-label="Cancelar selección">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <span class="sel-count" id="selCount" aria-live="polite"></span>
+          <button type="button" class="sel-all" id="selAllBtn" data-i18n="selectAll">Todas</button>
+          <button type="button" class="sel-delete" id="selDeleteBtn" aria-label="Borrar seleccionadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
+          </button>
+        </div>
+        <!-- Confirmación antes de borrar las tareas marcadas. -->
+        <div class="clear-confirm" id="selConfirm" hidden>
+          <p id="selConfirmText"></p>
+          <div class="botones">
+            <button type="button" class="cancelar" id="selCancelBtn" data-i18n="cancel">Cancelar</button>
+            <button type="button" class="confirmar" id="selYesBtn" data-i18n="deleteSelectedYes">Sí, borrar</button>
           </div>
         </div>
         <!-- Confirmación simple: primero se pregunta, luego se borra. -->
@@ -2212,6 +2343,12 @@
         tasks: "Tareas", emptyTasks: "Añade tu primera tarea.", addTask: "Añadir tarea…",
         clearTasks: "Limpiar", clearTasksAsk: "¿Borrar todas las tareas? Tu seguimiento no se toca.",
         clearTasksYes: "Sí, limpiar", clearTasksDone: "Lista de tareas limpia",
+        selectAll: "Todas", selectNone: "Ninguna", selectOne: "{n} seleccionada", selectMany: "{n} seleccionadas",
+        cancelSelection: "Cancelar selección", deleteSelected: "Borrar seleccionadas",
+        deleteSelectedAskOne: "¿Borrar la tarea marcada? Tu seguimiento no se toca.",
+        deleteSelectedAskMany: "¿Borrar las {n} tareas marcadas? Tu seguimiento no se toca.",
+        deleteSelectedYes: "Sí, borrar", deletedOne: "1 tarea borrada",
+        deletedMany: "{n} tareas borradas", selectTask: "Seleccionar tarea",
         focusTime: "¡A enfocarse!", breakTime: "A descansar.",
         repeatOff: "Bucle apagado", repeatAll: "Bucle: repetir ciclo", repeatOne: "Bucle: repetir esta fase",
         sound: "Sonido al terminar", vibrate: "Vibrar al terminar",
@@ -2224,6 +2361,8 @@
         notifPomoBodyTask: "{tarea} · Toca descansar.",
         notifBreakTitle: "¡Descanso terminado!", notifBreakBody: "A enfocarse otra vez.",
         estPomos: "Pomodoros estimados", estCantidad: "Cantidad pomodoros",
+        taskWidth: "Ancho de las tarjetas de tareas",
+        taskWidthHint: "Arrastra el borde del panel de tareas o gradúalo aquí. En móvil las tarjetas ya ocupan todo el ancho.",
         pomosHechosEst: "Pomodoros hechos / estimados",
         pomosHechos: "Hechos", pomosEstimadosCorto: "Estimados",
         subir: "Subir", bajar: "Bajar",
@@ -2361,6 +2500,12 @@
         tasks: "Tasks", emptyTasks: "Add your first task.", addTask: "Add task…",
         clearTasks: "Clear", clearTasksAsk: "Delete all tasks? Your tracking stays untouched.",
         clearTasksYes: "Yes, clear", clearTasksDone: "Task list cleared",
+        selectAll: "All", selectNone: "None", selectOne: "{n} selected", selectMany: "{n} selected",
+        cancelSelection: "Cancel selection", deleteSelected: "Delete selected",
+        deleteSelectedAskOne: "Delete the marked task? Your tracking stays untouched.",
+        deleteSelectedAskMany: "Delete the {n} marked tasks? Your tracking stays untouched.",
+        deleteSelectedYes: "Yes, delete", deletedOne: "1 task deleted",
+        deletedMany: "{n} tasks deleted", selectTask: "Select task",
         focusTime: "Time to focus!", breakTime: "Time for a break.",
         repeatOff: "Repeat off", repeatAll: "Repeat: full cycle", repeatOne: "Repeat: this phase",
         sound: "Sound when done", vibrate: "Vibrate when done",
@@ -2373,6 +2518,8 @@
         notifPomoBodyTask: "{tarea} · Time for a break.",
         notifBreakTitle: "Break over!", notifBreakBody: "Back to focusing.",
         estPomos: "Estimated pomodoros", estCantidad: "Number of pomodoros",
+        taskWidth: "Task card width",
+        taskWidthHint: "Drag the edge of the tasks panel or adjust it here. On mobile the cards already span the full width.",
         pomosHechosEst: "Pomodoros done / estimated",
         pomosHechos: "Done", pomosEstimadosCorto: "Estimated",
         subir: "Increase", bajar: "Decrease",
@@ -2509,6 +2656,12 @@
         tasks: "Tâches", emptyTasks: "Ajoute ta première tâche.", addTask: "Ajouter une tâche…",
         clearTasks: "Effacer", clearTasksAsk: "Supprimer toutes les tâches ? Ton suivi ne change pas.",
         clearTasksYes: "Oui, effacer", clearTasksDone: "Liste de tâches effacée",
+        selectAll: "Toutes", selectNone: "Aucune", selectOne: "{n} sélectionnée", selectMany: "{n} sélectionnées",
+        cancelSelection: "Annuler la sélection", deleteSelected: "Supprimer la sélection",
+        deleteSelectedAskOne: "Supprimer la tâche cochée ? Ton suivi ne change pas.",
+        deleteSelectedAskMany: "Supprimer les {n} tâches cochées ? Ton suivi ne change pas.",
+        deleteSelectedYes: "Oui, supprimer", deletedOne: "1 tâche supprimée",
+        deletedMany: "{n} tâches supprimées", selectTask: "Sélectionner la tâche",
         focusTime: "À toi de te concentrer !", breakTime: "Pause.",
         repeatOff: "Boucle désactivée", repeatAll: "Boucle : répéter le cycle", repeatOne: "Boucle : répéter cette phase",
         sound: "Son à la fin", vibrate: "Vibrer à la fin",
@@ -2521,6 +2674,8 @@
         notifPomoBodyTask: "{tarea} · C'est l'heure de la pause.",
         notifBreakTitle: "Pause terminée !", notifBreakBody: "On se reconcentre.",
         estPomos: "Pomodoros estimés", estCantidad: "Nombre de pomodoros",
+        taskWidth: "Largeur des cartes de tâches",
+        taskWidthHint: "Fais glisser le bord du panneau des tâches ou règle-la ici. Sur mobile, les cartes occupent déjà toute la largeur.",
         pomosHechosEst: "Pomodoros faits / estimés",
         pomosHechos: "Faits", pomosEstimadosCorto: "Estimés",
         subir: "Augmenter", bajar: "Diminuer",
@@ -2657,6 +2812,12 @@
         tasks: "Attività", emptyTasks: "Aggiungi la tua prima attività.", addTask: "Aggiungi attività…",
         clearTasks: "Svuota", clearTasksAsk: "Eliminare tutte le attività? Il monitoraggio resta invariato.",
         clearTasksYes: "Sì, svuota", clearTasksDone: "Elenco attività svuotato",
+        selectAll: "Tutte", selectNone: "Nessuna", selectOne: "{n} selezionata", selectMany: "{n} selezionate",
+        cancelSelection: "Annulla selezione", deleteSelected: "Elimina selezionate",
+        deleteSelectedAskOne: "Eliminare l'attività segnata? Il monitoraggio resta invariato.",
+        deleteSelectedAskMany: "Eliminare le {n} attività segnate? Il monitoraggio resta invariato.",
+        deleteSelectedYes: "Sì, elimina", deletedOne: "1 attività eliminata",
+        deletedMany: "{n} attività eliminate", selectTask: "Seleziona attività",
         focusTime: "È ora di concentrarsi!", breakTime: "È ora di riposare.",
         repeatOff: "Ripetizione disattivata", repeatAll: "Ripetizione: ripeti il ciclo", repeatOne: "Ripetizione: ripeti questa fase",
         sound: "Suono alla fine", vibrate: "Vibra alla fine",
@@ -2669,6 +2830,8 @@
         notifPomoBodyTask: "{tarea} · È ora di riposare.",
         notifBreakTitle: "Pausa finita!", notifBreakBody: "Si torna a concentrarsi.",
         estPomos: "Pomodori stimati", estCantidad: "Numero di pomodori",
+        taskWidth: "Larghezza delle schede attività",
+        taskWidthHint: "Trascina il bordo del pannello delle attività o regolala qui. Su mobile le schede occupano già tutta la larghezza.",
         pomosHechosEst: "Pomodori fatti / stimati",
         pomosHechos: "Fatti", pomosEstimadosCorto: "Stimati",
         subir: "Aumenta", bajar: "Diminuisci",
@@ -2805,6 +2968,12 @@
         tasks: "Tarefas", emptyTasks: "Adiciona a tua primeira tarefa.", addTask: "Adicionar tarefa…",
         clearTasks: "Limpar", clearTasksAsk: "Eliminar todas as tarefas? O teu acompanhamento não muda.",
         clearTasksYes: "Sim, limpar", clearTasksDone: "Lista de tarefas limpa",
+        selectAll: "Todas", selectNone: "Nenhuma", selectOne: "{n} selecionada", selectMany: "{n} selecionadas",
+        cancelSelection: "Cancelar seleção", deleteSelected: "Eliminar selecionadas",
+        deleteSelectedAskOne: "Eliminar a tarefa marcada? O teu acompanhamento não muda.",
+        deleteSelectedAskMany: "Eliminar as {n} tarefas marcadas? O teu acompanhamento não muda.",
+        deleteSelectedYes: "Sim, eliminar", deletedOne: "1 tarefa eliminada",
+        deletedMany: "{n} tarefas eliminadas", selectTask: "Selecionar tarefa",
         focusTime: "Hora de te concentrares!", breakTime: "Hora de descansar.",
         repeatOff: "Repetição desligada", repeatAll: "Repetição: repetir o ciclo", repeatOne: "Repetição: repetir esta fase",
         sound: "Som ao terminar", vibrate: "Vibrar ao terminar",
@@ -2817,6 +2986,8 @@
         notifPomoBodyTask: "{tarea} · Hora de descansar.",
         notifBreakTitle: "Descanso terminado!", notifBreakBody: "De volta ao foco.",
         estPomos: "Pomodoros estimados", estCantidad: "Quantidade de pomodoros",
+        taskWidth: "Largura dos cartões de tarefas",
+        taskWidthHint: "Arrasta a borda do painel de tarefas ou ajusta-a aqui. No telemóvel os cartões já ocupam toda a largura.",
         pomosHechosEst: "Pomodoros feitos / estimados",
         pomosHechos: "Feitos", pomosEstimadosCorto: "Estimados",
         subir: "Aumentar", bajar: "Diminuir",
@@ -2953,6 +3124,12 @@
         tasks: "Aufgaben", emptyTasks: "Füge deine erste Aufgabe hinzu.", addTask: "Aufgabe hinzufügen…",
         clearTasks: "Leeren", clearTasksAsk: "Alle Aufgaben löschen? Dein Verlauf bleibt unverändert.",
         clearTasksYes: "Ja, leeren", clearTasksDone: "Aufgabenliste geleert",
+        selectAll: "Alle", selectNone: "Keine", selectOne: "{n} ausgewählt", selectMany: "{n} ausgewählt",
+        cancelSelection: "Auswahl abbrechen", deleteSelected: "Ausgewählte löschen",
+        deleteSelectedAskOne: "Die markierte Aufgabe löschen? Dein Verlauf bleibt unverändert.",
+        deleteSelectedAskMany: "Die {n} markierten Aufgaben löschen? Dein Verlauf bleibt unverändert.",
+        deleteSelectedYes: "Ja, löschen", deletedOne: "1 Aufgabe gelöscht",
+        deletedMany: "{n} Aufgaben gelöscht", selectTask: "Aufgabe auswählen",
         focusTime: "Zeit, dich zu fokussieren!", breakTime: "Zeit für eine Pause.",
         repeatOff: "Wiederholung aus", repeatAll: "Wiederholung: Zyklus wiederholen", repeatOne: "Wiederholung: diese Phase wiederholen",
         sound: "Ton am Ende", vibrate: "Am Ende vibrieren",
@@ -2965,6 +3142,8 @@
         notifPomoBodyTask: "{tarea} · Zeit für eine Pause.",
         notifBreakTitle: "Pause vorbei!", notifBreakBody: "Zurück zum Fokus.",
         estPomos: "Geschätzte Pomodoros", estCantidad: "Anzahl Pomodoros",
+        taskWidth: "Breite der Aufgabenkarten",
+        taskWidthHint: "Zieh am Rand des Aufgabenbereichs oder stell sie hier ein. Auf dem Handy nutzen die Karten schon die ganze Breite.",
         pomosHechosEst: "Pomodoros erledigt / geschätzt",
         pomosHechos: "Erledigt", pomosEstimadosCorto: "Geschätzt",
         subir: "Erhöhen", bajar: "Verringern",
@@ -3106,6 +3285,8 @@
       googleListaId: null,
       googleListaNombre: "",
       fuenteReloj: "fredoka",
+      // Ancho del panel de tareas en píxeles, graduado por ti.
+      anchoTareas: 348,
       tareas: [],
       tareaActual: null,
       // Cuándo se ordenó la lista: al fusionar con Drive gana el orden nuevo.
@@ -3139,6 +3320,7 @@
     var startBtn = document.getElementById("startBtn");
     var repeatBtn = document.getElementById("repeatBtn");
     var listaTareas = document.getElementById("taskList");
+    var asaAncho = document.getElementById("tasksResize");
     var toast = document.getElementById("toast");
     var temporizador = null;
     var toastTimer = null;
@@ -3302,6 +3484,7 @@
         googleListaId: estado.googleListaId,
         googleListaNombre: estado.googleListaNombre,
         fuenteReloj: estado.fuenteReloj,
+        anchoTareas: estado.anchoTareas,
         tareas: estado.tareas,
         tareaActual: estado.tareaActual,
         ordenEn: estado.ordenEn,
@@ -3326,6 +3509,44 @@
       programarGuardadoDrive();
     }
 
+    // ---------- Ancho de las tarjetas de tareas ----------
+    // Cada usuario lo gradúa: arrastrando el borde del panel,
+    // con el deslizador de Ajustes o con las flechas del teclado.
+    // Se guarda como los demás ajustes, también en Drive.
+    var ANCHO_TAREAS_MIN = 280;
+    var ANCHO_TAREAS_MAX = 560;
+    var ANCHO_TAREAS_DEFECTO = 348;
+
+    // Deja cualquier valor dentro del rango permitido.
+    function limitarAnchoTareas(valor) {
+      var v = Math.round(Number(valor));
+      if (!isFinite(v)) return ANCHO_TAREAS_DEFECTO;
+      return Math.min(ANCHO_TAREAS_MAX, Math.max(ANCHO_TAREAS_MIN, v));
+    }
+
+    // Pinta el ancho elegido y lo anuncia en el asa.
+    function aplicarAnchoTareas() {
+      document.documentElement.style.setProperty(
+        "--ancho-tareas", estado.anchoTareas + "px");
+      asaAncho.setAttribute("aria-valuenow", estado.anchoTareas);
+      asaAncho.setAttribute("aria-valuetext", estado.anchoTareas + " px");
+      // Si Ajustes está abierto, su deslizador sigue al asa.
+      var deslizador = document.getElementById("anchoTareasRange");
+      if (deslizador) {
+        deslizador.value = estado.anchoTareas;
+        document.getElementById("anchoTareasValor").textContent =
+          estado.anchoTareas + " px";
+      }
+    }
+
+    // Fija un ancho nuevo; guardar solo al soltar o al teclear,
+    // para no escribir en Drive a cada píxel del arrastre.
+    function fijarAnchoTareas(valor, guardar) {
+      estado.anchoTareas = limitarAnchoTareas(valor);
+      aplicarAnchoTareas();
+      if (guardar) guardarDatos(true);
+    }
+
     // Aplica solo los ajustes de un paquete guardado, validando valores.
     function aplicarAjustes(datos) {
       if (TEXTOS[datos.idioma]) estado.idioma = datos.idioma;
@@ -3348,6 +3569,10 @@
       if (["fredoka", "baloo", "russo", "jakarta"].indexOf(datos.fuenteReloj) >= 0) {
         estado.fuenteReloj = datos.fuenteReloj;
       }
+      if (typeof datos.anchoTareas === "number") {
+        estado.anchoTareas = limitarAnchoTareas(datos.anchoTareas);
+      }
+      aplicarAnchoTareas();
     }
 
     // Recupera lo guardado al abrir la página.
@@ -4022,11 +4247,134 @@
       avisar(t(["repeatOff", "repeatAll", "repeatOne"][estado.bucle]));
     });
 
+    // ---------- Selección múltiple para borrar varias tareas ----------
+    // Mantener pulsada una tarea, con clic o con dedo, abre las
+    // casillas: se marcan las que se quieran y la papelera las borra
+    // de una vez. La X o Escape salen sin borrar nada.
+    var seleccionActiva = false;
+    var tareasMarcadas = new Set();
+    var ignorarSiguienteClic = false; // Soltar no desmarca lo marcado.
+
+    // Pinta la barra de arriba: X, cuántas van marcadas y papelera.
+    function pintarSeleccion() {
+      var panel = document.getElementById("tasksPanel");
+      var barra = document.getElementById("selectionBar");
+      if (!panel || !barra) return;
+      panel.classList.toggle("selecting", seleccionActiva);
+      barra.hidden = !seleccionActiva;
+      if (!seleccionActiva) {
+        document.getElementById("selConfirm").hidden = true;
+        return;
+      }
+      var n = tareasMarcadas.size;
+      document.getElementById("selCount").textContent =
+        (n === 1 ? t("selectOne") : t("selectMany")).replace("{n}", n);
+      var cerrar = document.getElementById("selCloseBtn");
+      cerrar.setAttribute("aria-label", t("cancelSelection"));
+      cerrar.title = t("cancelSelection");
+      var papelera = document.getElementById("selDeleteBtn");
+      papelera.setAttribute("aria-label", t("deleteSelected"));
+      papelera.title = t("deleteSelected");
+      papelera.disabled = !n;
+      document.getElementById("selAllBtn").textContent =
+        estado.tareas.length && n === estado.tareas.length
+          ? t("selectNone") : t("selectAll");
+    }
+
+    // Entra en selección con esta tarea ya marcada.
+    function entrarSeleccion(tarea) {
+      seleccionActiva = true;
+      tareasMarcadas.add(tarea.id);
+      document.getElementById("clearConfirm").hidden = true;
+      pintarTareas(); pintarActual();
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+
+    // Sale de la selección sin borrar nada.
+    function salirSeleccion() {
+      seleccionActiva = false;
+      tareasMarcadas.clear();
+      pintarTareas(); pintarActual();
+    }
+
+    // Marca o desmarca una tarea dentro de la selección.
+    function alternarMarcada(tarea) {
+      if (tareasMarcadas.has(tarea.id)) tareasMarcadas.delete(tarea.id);
+      else tareasMarcadas.add(tarea.id);
+      document.getElementById("selConfirm").hidden = true;
+      pintarTareas(); pintarActual();
+    }
+
+    // La X sale de la selección sin borrar nada.
+    document.getElementById("selCloseBtn").addEventListener("click", function () {
+      salirSeleccion();
+      var limpiar = document.getElementById("clearTasksBtn");
+      if (limpiar && !limpiar.hidden) limpiar.focus({ preventScroll: true });
+    });
+
+    // Todas marca la lista entera; si ya están todas, las desmarca.
+    document.getElementById("selAllBtn").addEventListener("click", function () {
+      if (tareasMarcadas.size === estado.tareas.length) tareasMarcadas.clear();
+      else estado.tareas.forEach(function (x) { tareasMarcadas.add(x.id); });
+      document.getElementById("selConfirm").hidden = true;
+      pintarTareas(); pintarActual();
+    });
+
+    // La papelera primero pregunta, como Limpiar; aún no borra nada.
+    document.getElementById("selDeleteBtn").addEventListener("click", function () {
+      var n = tareasMarcadas.size;
+      if (!n) return;
+      document.getElementById("selConfirmText").textContent = n === 1
+        ? t("deleteSelectedAskOne")
+        : t("deleteSelectedAskMany").replace("{n}", n);
+      document.getElementById("selConfirm").hidden = false;
+      document.getElementById("selCancelBtn").focus({ preventScroll: true });
+    });
+
+    // Cancelar esconde la pregunta y deja la selección como estaba.
+    document.getElementById("selCancelBtn").addEventListener("click", function () {
+      document.getElementById("selConfirm").hidden = true;
+      document.getElementById("selDeleteBtn").focus({ preventScroll: true });
+    });
+
+    // Confirmar borra solo las marcadas. El seguimiento no se toca.
+    document.getElementById("selYesBtn").addEventListener("click", function () {
+      var n = tareasMarcadas.size;
+      if (!n) return;
+      // Se apunta cada borrado: al fusionar con Drive no resucitan.
+      estado.tareas.forEach(function (x) {
+        if (tareasMarcadas.has(x.id)) estado.tareasBorradas.push(x.id);
+      });
+      if (estado.tareasBorradas.length > 500) {
+        estado.tareasBorradas.splice(0, estado.tareasBorradas.length - 500);
+      }
+      estado.tareas = estado.tareas.filter(function (x) {
+        return !tareasMarcadas.has(x.id);
+      });
+      estado.tareas.forEach(function (x, i) { x.orden = i; });
+      if (!estado.tareas.some(function (x) { return x.id === estado.tareaActual; })) {
+        estado.tareaActual = null;
+      }
+      estado.ordenEn = Date.now();
+      seleccionActiva = false;
+      tareasMarcadas.clear();
+      guardarDatos();
+      pintarTareas(); pintarActual();
+      document.getElementById("taskInput").focus({ preventScroll: true });
+      avisar(n === 1 ? t("deletedOne") : t("deletedMany").replace("{n}", n));
+    });
+
+    // Escape también sale de la selección sin borrar nada.
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && seleccionActiva) salirSeleccion();
+    });
+
     // ---------- Ordenar tareas arrastrando los recuadros ----------
-    // Con ratón se arrastra el recuadro entero. Con dedo se mantiene
-    // pulsado un momento, o se arrastra desde los seis puntos: así el
-    // deslizamiento normal para hacer scroll no se rompe. Al soltar,
-    // el orden nuevo se guarda como el resto: navegador y Drive.
+    // Con ratón se arrastra el recuadro entero moviéndolo. Con dedo
+    // se arrastra desde los seis puntos, y mantener pulsado el
+    // recuadro abre la selección múltiple: así el deslizamiento
+    // normal para hacer scroll no se rompe. Al soltar, el orden
+    // nuevo se guarda como el resto: navegador y Drive.
     var arrastre = null;    // Arrastre en curso o a punto de empezar.
     var ultimoArrastre = 0; // Para que soltar no cuente como tocar.
 
@@ -4063,16 +4411,22 @@
           avisar(t("taskMoved"));
         }
       });
-      // Mantener pulsado no debe abrir el menú del móvil.
+      // Mantener pulsado abre la selección, no el menú del móvil.
       li.addEventListener("contextmenu", function (e) {
-        if (arrastre) e.preventDefault();
+        e.preventDefault();
       });
       li.addEventListener("pointerdown", function (e) {
-        if (arrastre || estado.tareas.length < 2) return;
+        ignorarSiguienteClic = false;
+        if (arrastre) return;
         if (e.button !== undefined && e.button > 0) return;
+        // En selección, tocar marca o desmarca: ni arrastre ni
+        // pulsación larga, solo el clic de marcar.
+        if (seleccionActiva) return;
         // Completar y el botón de tres puntos son toques normales.
         if (e.target.closest(".check,.task-menu")) return;
         var desdeAsa = !!e.target.closest(".drag-handle");
+        // Una sola tarea no se arrastra, pero sí se mantiene pulsada.
+        if (estado.tareas.length < 2 && desdeAsa) return;
         arrastre = {
           id: tarea.id, li: li, pointerId: e.pointerId, tipo: e.pointerType,
           desdeAsa: desdeAsa, x0: e.clientX, y0: e.clientY,
@@ -4080,15 +4434,16 @@
           temporizador: null, autoScroll: null,
           scrollY0: window.scrollY, listaScroll0: listaTareas.scrollTop
         };
-        // Con dedo sobre el recuadro se espera un poco: si la persona
-        // desliza enseguida, es scroll y no arrastre.
-        if (e.pointerType !== "mouse" && !desdeAsa) {
+        // Mantener pulsado el recuadro, con clic o con dedo y sin
+        // moverlo, abre la selección múltiple con esta tarea ya
+        // marcada. Si se mueve antes, es arrastre o scroll.
+        if (!desdeAsa) {
           arrastre.temporizador = setTimeout(function () {
-            if (arrastre && arrastre.id === tarea.id) {
-              empezarArrastre();
-              if (navigator.vibrate) navigator.vibrate(15);
-            }
-          }, 300);
+            if (!arrastre || arrastre.id !== tarea.id || arrastre.activo) return;
+            arrastre = null;
+            ignorarSiguienteClic = true;
+            entrarSeleccion(tarea);
+          }, 500);
         }
       });
     }
@@ -4315,6 +4670,19 @@
     }
 
     function pintarTareas() {
+      // Si una tarea marcada ya no existe (sincronización), sale
+      // de la selección; sin tareas, la selección se cierra sola.
+      if (seleccionActiva) {
+        var vivas = {};
+        estado.tareas.forEach(function (x) { vivas[x.id] = true; });
+        tareasMarcadas.forEach(function (id) {
+          if (!vivas[id]) tareasMarcadas.delete(id);
+        });
+        if (!estado.tareas.length) {
+          seleccionActiva = false;
+          tareasMarcadas.clear();
+        }
+      }
       listaTareas.innerHTML = "";
       document.getElementById("taskEmpty").style.display = estado.tareas.length ? "none" : "block";
       var hechas = estado.tareas.filter(function (x) { return x.hecha; }).length;
@@ -4326,8 +4694,21 @@
 
       estado.tareas.forEach(function (tarea) {
         var li = document.createElement("li");
-        li.className = "task" + (tarea.hecha ? " done" : "") + (tarea.id === estado.tareaActual ? " selected" : "");
+        li.className = "task" + (tarea.hecha ? " done" : "")
+          + (!seleccionActiva && tarea.id === estado.tareaActual ? " selected" : "")
+          + (seleccionActiva && tareasMarcadas.has(tarea.id) ? " picked" : "");
         li.dataset.id = tarea.id;
+
+        // Casilla cuadrada: solo se ve en selección múltiple.
+        // Su clic sube al recuadro, que marca o desmarca.
+        var casilla = document.createElement("button");
+        casilla.type = "button";
+        casilla.className = "select-box";
+        casilla.setAttribute("role", "checkbox");
+        casilla.setAttribute("aria-checked",
+          tareasMarcadas.has(tarea.id) ? "true" : "false");
+        casilla.setAttribute("aria-label", t("selectTask") + ": " + tarea.titulo);
+        casilla.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>';
 
         // Asa de seis puntos para arrastrar y priorizar.
         var asa = document.createElement("button");
@@ -4358,7 +4739,7 @@
 
         // Nombre de la tarea, en una línea: si no cabe se corta
         // con puntos suspensivos y el nombre entero queda en el
-        // título que sale al pasar el ratón o mantener pulsado.
+        // título que sale al pasar el ratón por encima.
         var titulo = document.createElement("span");
         titulo.className = "title";
         titulo.textContent = tarea.titulo;
@@ -4386,21 +4767,28 @@
           abrirPanel("editar");
         });
 
-        // Tocar la tarea la convierte en la actual.
-        // Soltar tras arrastrar no cuenta como tocar.
-        li.addEventListener("click", function () {
+        // Tocar la tarea la convierte en la actual. En selección,
+        // tocar marca o desmarca su casilla. Soltar tras arrastrar
+        // o tras mantener pulsado no cuenta como tocar.
+        li.addEventListener("click", function (e) {
           if (Date.now() - ultimoArrastre < 350) return;
+          if (ignorarSiguienteClic) { ignorarSiguienteClic = false; return; }
+          if (seleccionActiva) { alternarMarcada(tarea); return; }
+          // Con Ctrl o Cmd, el clic también abre la selección.
+          if (e.ctrlKey || e.metaKey) { entrarSeleccion(tarea); return; }
           estado.tareaActual = tarea.id;
           guardarDatos();
           pintarTareas(); pintarActual();
         });
 
         activarArrastre(li, tarea, asa);
-        li.appendChild(asa); li.appendChild(check); li.appendChild(titulo);
+        li.appendChild(casilla); li.appendChild(asa);
+        li.appendChild(check); li.appendChild(titulo);
         li.appendChild(pomos); li.appendChild(menu);
         listaTareas.appendChild(li);
       });
       pintarResumenTareas();
+      pintarSeleccion();
     }
 
     // Añade una tarea nueva desde la caja de texto.
@@ -5038,6 +5426,39 @@
         pistaInicio.className = "start-hint";
         pistaInicio.textContent = t("startModeHint");
         opcionesAjustes.push({ etiqueta: t("startMode"), nodos: [etiquetaInicio, inicios, pistaInicio] });
+        // Ancho de las tarjetas: deslizador con su número.
+        // Se aplica al momento; en móvil se guarda para pantallas
+        // anchas, porque ahí las tarjetas ya ocupan todo el ancho.
+        var etiquetaAncho = document.createElement("p");
+        etiquetaAncho.className = "group-label";
+        etiquetaAncho.textContent = t("taskWidth");
+        var filaAncho = document.createElement("div");
+        filaAncho.className = "ancho-fila";
+        var deslizadorAncho = document.createElement("input");
+        deslizadorAncho.type = "range";
+        deslizadorAncho.id = "anchoTareasRange";
+        deslizadorAncho.min = ANCHO_TAREAS_MIN;
+        deslizadorAncho.max = ANCHO_TAREAS_MAX;
+        deslizadorAncho.step = 4;
+        deslizadorAncho.value = estado.anchoTareas;
+        deslizadorAncho.setAttribute("aria-label", t("taskWidth"));
+        var valorAncho = document.createElement("span");
+        valorAncho.className = "ancho-valor";
+        valorAncho.id = "anchoTareasValor";
+        valorAncho.textContent = estado.anchoTareas + " px";
+        deslizadorAncho.addEventListener("input", function () {
+          fijarAnchoTareas(deslizadorAncho.value, false);
+        });
+        deslizadorAncho.addEventListener("change", function () {
+          guardarDatos(true);
+        });
+        filaAncho.appendChild(deslizadorAncho);
+        filaAncho.appendChild(valorAncho);
+        var pistaAncho = document.createElement("p");
+        pistaAncho.className = "start-hint";
+        pistaAncho.textContent = t("taskWidthHint");
+        opcionesAjustes.push({ etiqueta: t("taskWidth"),
+          nodos: [etiquetaAncho, filaAncho, pistaAncho] });
         opcionesAjustes.push({ etiqueta: t("sound"), nodos: [filaInterruptor(t("sound"), estado.sonido, function (v) { estado.sonido = v; guardarDatos(true); if (v) sonar("pomodoro"); })] });
         opcionesAjustes.push({ etiqueta: t("vibrate"), nodos: [filaInterruptor(t("vibrate"), estado.vibrar, function (v) { estado.vibrar = v; guardarDatos(true); })] });
         // Notificaciones del navegador: el permiso se pide solo al
@@ -5452,6 +5873,8 @@
       document.getElementById("sheetClose").setAttribute("aria-label", t("close"));
       document.querySelector(".timer-col").setAttribute("aria-label", t("timerLabel"));
       document.querySelector(".tasks").setAttribute("aria-label", t("tasks"));
+      asaAncho.setAttribute("aria-label", t("taskWidth"));
+      asaAncho.title = t("taskWidth");
       document.getElementById("cycleDots").setAttribute("aria-label", t("cycleLabel"));
       document.getElementById("cycleDots").title = t("cycleLabel");
       // Pomo también habla el idioma elegido.
@@ -5469,6 +5892,59 @@
       pintarCuenta();
       pintarTareas(); pintarActual();
     }
+
+    // ---------- Graduar el ancho arrastrando el borde ----------
+    // El asa está en el borde izquierdo: tirar hacia la izquierda
+    // alarga las tarjetas; hacia la derecha, las estrecha.
+    var arrastreAncho = null;
+    asaAncho.addEventListener("pointerdown", function (e) {
+      if (window.innerWidth <= 900) return;
+      e.preventDefault();
+      asaAncho.setPointerCapture(e.pointerId);
+      arrastreAncho = {
+        x: e.clientX,
+        // Ancho que se ve ahora, ya con el tope de la pantalla.
+        ancho: document.getElementById("tasksPanel").getBoundingClientRect().width,
+        // Tope real en esta pantalla: nunca tapa el temporizador.
+        maximo: Math.min(ANCHO_TAREAS_MAX, Math.floor(window.innerWidth * 0.46))
+      };
+      document.body.classList.add("graduando-tareas");
+    });
+    asaAncho.addEventListener("pointermove", function (e) {
+      if (!arrastreAncho) return;
+      var nuevo = arrastreAncho.ancho + (arrastreAncho.x - e.clientX);
+      fijarAnchoTareas(Math.min(arrastreAncho.maximo, nuevo), false);
+    });
+    function soltarAncho() {
+      if (!arrastreAncho) return;
+      arrastreAncho = null;
+      document.body.classList.remove("graduando-tareas");
+      guardarDatos(true);
+    }
+    asaAncho.addEventListener("pointerup", soltarAncho);
+    asaAncho.addEventListener("pointercancel", soltarAncho);
+    // Con teclado: flechas para graduar, Inicio/Fin a los topes.
+    asaAncho.addEventListener("keydown", function (e) {
+      var paso = e.shiftKey ? 40 : 10;
+      var maximo = Math.min(ANCHO_TAREAS_MAX, Math.floor(window.innerWidth * 0.46));
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        fijarAnchoTareas(Math.min(maximo, estado.anchoTareas + paso), true);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        fijarAnchoTareas(estado.anchoTareas - paso, true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        fijarAnchoTareas(ANCHO_TAREAS_MIN, true);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        fijarAnchoTareas(maximo, true);
+      }
+    });
+    // Doble clic: vuelta al ancho de partida.
+    asaAncho.addEventListener("dblclick", function () {
+      fijarAnchoTareas(ANCHO_TAREAS_DEFECTO, true);
+    });
 
     // ---------- Cuenta de Google y sincronización con Drive ----------
     // Mismo cliente web que Millio Library, ya autorizado para este dominio.
@@ -6534,6 +7010,7 @@
 
     // Arranque: se recupera lo guardado y se deja todo listo.
     cargarDatos();
+    aplicarAnchoTareas();
     // El contador empieza como antes, sin recuperar nada de una
     // recarga: Pomodoro completo y parado.
     inicializarTemporizadores();
